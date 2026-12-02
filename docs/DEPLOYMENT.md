@@ -83,6 +83,6 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Pass or fa
 | Field | Value |
 | --- | --- |
 | Version | 1.0.0 |
-| Address | _fill in after deploying_ |
-| Source SHA-256 | printed by `python scripts/preflight.py` as `contract_sha256` |
-| Live report | _fill in: `reports/live-e2e-<timestamp>.md`_ |
+| Address | [`0x4478280Eb1f9477c714d17C380b79511D10Ca88b`](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b) |
+| Source SHA-256 | `4e6834e18018465cde539765878d6c825e09b99e816a4d966083561d59543330` |
+| Live report | [`reports/live-e2e-20261202T122706Z.md`](../reports/live-e2e-20261202T122706Z.md) (140/140 checks passed) |
