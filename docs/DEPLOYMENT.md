@@ -86,3 +86,7 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Pass or fa
 | Address | [`0x4478280Eb1f9477c714d17C380b79511D10Ca88b`](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b) |
 | Source SHA-256 | `4e6834e18018465cde539765878d6c825e09b99e816a4d966083561d59543330` |
 | Live report | [`reports/live-e2e-20261202T122706Z.md`](../reports/live-e2e-20261202T122706Z.md) (140/140 checks passed) |
+
+## Frontend
+
+The web app lives in [`frontend/`](../frontend/) and is deployed on Cloudflare Pages at <https://chorus-b3m.pages.dev/> (root directory `frontend`, build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`). It reads and writes this contract directly from the browser through `genlayer-js`; to point it at another deployment, build with `VITE_CHORUS_ADDRESS=0x...`. See [`frontend/README.md`](../frontend/README.md).

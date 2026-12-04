@@ -6,7 +6,7 @@ Ask a question in plain language, lock a reward, and let strangers answer in the
 
 The hard part of an oracle like this has always been *deciding which free-text answers mean the same thing*. "Canberra", "The capital of Australia is Canberra." and the same sentence in Persian are one claim; "Canberra, not Sydney" is Canberra too. No deterministic code can do that. GenLayer validators can, so Chorus is built around them: the AI reads meaning, deterministic code moves money.
 
-> **Status.** Contract, tests and the live runner are written and verified offline against the real GenVM v0.4 runner (`v0.6.0-rc16`) with a deterministic stand-in for the validators' model. The live run on Studionet, with real validators and a real LLM, is yours to do: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Real model output is probabilistic, so a failed *semantic* live check is a finding to inspect, not automatically a bug.
+> **Status.** Deployed on GenLayer Studionet at [`0x4478280Eb1f9477c714d17C380b79511D10Ca88b`](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b) and verified end to end with real validators and a real LLM: the live run passed **140 of 140 checks** ([report](reports/live-e2e-20261202T122706Z.md)). The contract, tests and the runner were also verified offline against the real GenVM v0.4 runner (`v0.6.0-rc16`) with a deterministic stand-in for the validators' model. Real model output is probabilistic, so a failed *semantic* live check on a re-run is a finding to inspect, not automatically a bug; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Live app:** <https://chorus-b3m.pages.dev/> · frontend source in [`frontend/`](frontend/).
 
 ## Where the AI sits, and what it may never do
 
@@ -129,7 +129,7 @@ full documentation and a video demo. Wallets are discovered with EIP-6963 with w
 cd frontend && npm install && npm run dev      # or: npm run build  (static site in frontend/dist)
 ```
 
-See [frontend/README.md](frontend/README.md) for configuration and Cloudflare Pages settings.
+Live app: <https://chorus-b3m.pages.dev/>. See [frontend/README.md](frontend/README.md) for configuration, Cloudflare Pages settings and the tests.
 
 ## How it was tested
 
