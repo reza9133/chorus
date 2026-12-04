@@ -106,3 +106,8 @@ details[open] summary::after{content:"–"}details p,details ul{color:var(--ink-
 /* ---------- small screens ---------- */
 .brand{flex:none}
 @media(max-width:640px){.header-in{gap:10px}.net-pill{display:none}.brand span{font-size:1.3rem}.btn.wallet-btn{padding:9px 12px}.hero{padding-top:44px}.page-head{padding-top:38px}.cta{padding:44px 22px}.modal{padding:24px 20px}}
+
+.video-card .play{flex-direction:column;gap:14px}
+.video-card .play .lbl{font-style:normal;font-weight:600;font-size:.95rem;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.video-card .play.busy span{animation:pulse 1.1s ease-in-out infinite}
+.video-card .play{display:flex;align-items:center;justify-content:center}

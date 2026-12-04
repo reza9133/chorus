@@ -104,6 +104,7 @@ async function commitment(asker, id, reporter, answer, salt) {
 <details><summary>“Question rejected as subjective / ambiguous …”</summary><p>The suitability gate declined the question. Nothing was locked. Rephrase it so it has one objective, already-knowable answer and try again.</p></details>
 <details><summary>Adjudication ended “inconclusive” or “no consensus (UNDETERMINED)”</summary><p>Validators did not agree strictly enough. Nothing changed on chain. Inconclusive assessments count toward the budget of 3; a pure UNDETERMINED does not. Wait for the cooldown and try again.</p></details>
 <details><summary>“Reveal does not match the sealed commitment”</summary><p>The answer or salt differs from what you sealed. Spaces are normalised but spelling and case are not. Import your backup in <a href="vault.html">My answers</a>; the site refuses to send a reveal that it can already see is wrong.</p></details>
+<details><summary>The demo video restarts from 0:00 when I click a chapter</summary><p>That happens when a host does not support HTTP Range requests. The player detects it and loads the whole file into memory first (a few seconds), after which chapters and the progress bar work. If it still fails, <a href="media/chorus-demo.mp4" download>download the video</a>.</p></details>
 <details><summary>Too many requests (429)</summary><p>Studionet rate-limits reads to roughly 60 per minute per IP. The site queues and caches reads and retries automatically; just wait a few seconds.</p></details>
 
 <h2>Glossary</h2>

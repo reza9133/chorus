@@ -5,6 +5,7 @@ It talks directly to the deployed contract on **GenLayer Studionet**; there is n
 
 | | |
 | --- | --- |
+| Live app | <https://chorus-b3m.pages.dev/> |
 | Contract | `0x4478280Eb1f9477c714d17C380b79511D10Ca88b` ([explorer](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b)) |
 | Network | GenLayer Studionet, chain ID `61999` (`0xf22f`), RPC `https://studio.genlayer.com/api` |
 | Stack | Vite (multi-page) · vanilla ES modules · `genlayer-js` ^2.2 · self-hosted fonts |
@@ -96,11 +97,21 @@ The reveal needs the answer and its salt. The site generates a 256-bit salt, bui
 (`src/vault.js`) and offers a backup download right after sealing. It also refuses to send a reveal whose recomputed
 commitment does not match the one on chain.
 
+## Demo video player (`src/player.js`)
+
+Seeking (chapters and the progress bar) needs a host that answers HTTP `Range` requests. If a host or proxy does not, browsers
+restart the video at 0:00. The player therefore probes for `206 Partial Content`; when it is missing (or seeking visibly fails)
+it downloads the file once into a Blob URL, which is always seekable, and keeps playing from there. The MP4 has a keyframe every
+4 s and exactly at each chapter start, `+faststart`, and is about 7.7 MB.
+
 ## Tests and the demo video
 
 ```bash
 # real chain layer (genlayer-js) against a fake local RPC, with a simulated EIP-6963 wallet
 python3 tools/test/real-path.py
+
+# video chapters and scrubbing, with and without HTTP Range support (needs `npm run build` first)
+python3 tools/test/player.py
 
 # video demo: simulated Studionet + simulated wallet (never shipped with the site)
 npm run build:demo

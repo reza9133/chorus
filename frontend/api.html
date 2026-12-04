@@ -32,5 +32,5 @@ const receipt = await client.waitForTransactionReceipt({ hash, status: "ACCEPTED
 <h3>Report view</h3>
 <p><code>reporter</code>, <code>index</code>, <code>commitment</code>, <code>status</code>, <code>outcome</code>, <code>answer</code> (empty until revealed), <code>claim</code>, <code>group</code> (0 = ungrouped), <code>committed_at</code>, <code>revealed_at</code>, <code>stake_wei</code>, <code>payout_wei</code>.</p>
 <h2>Revert reasons</h2>
-<p>All messages are prefixed <code>[EXPECTED]</code> and surface in the transaction receipt. This site extracts them and shows them in plain text.</p>
+<p>All messages are prefixed <code>[EXPECTED]</code> and surface in the transaction receipt. This site extracts them and shows them in plain text. Besides the per-method lists above, the contract can also revert with <code>Report not found</code>, <code>Invalid {label}</code> / <code>Zero {label}</code> (an address argument that cannot be parsed or is zero), <code>Question screening returned an invalid result</code> and <code>Invalid transaction timestamp</code>.</p>
 </article></div></main><script type="module" src="/src/pages/docs.js"></script></body></html>

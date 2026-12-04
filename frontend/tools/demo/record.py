@@ -172,7 +172,7 @@ def merge():
     (REC / 'caps.ass').write_text("\n".join(ass), encoding='utf-8')
     inputs = sum([['-i', str(s)] for s in segs], [])
     fc = "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v];[v]pad=1280:720:0:0:color=0x14161F,subtitles=.rec/caps.ass[o]"
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex', fc, '-map', '[o]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', str(OUT / 'chorus-demo.mp4')], check=True, cwd=str(ROOT))
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs, '-filter_complex', fc, '-map', '[o]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-g', '100', '-keyint_min', '25', '-force_key_frames', ','.join(str(c['t']) for c in chapters), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', str(OUT / 'chorus-demo.mp4')], check=True, cwd=str(ROOT))  # keyframe every 2 s and exactly at each chapter, so seeking is instant and accurate
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '6', '-i', str(OUT / 'chorus-demo.mp4'), '-frames:v', '1', '-q:v', '3', str(OUT / 'chorus-demo-poster.jpg')], check=True)
     (ROOT / 'tools/demo/chapters.json').write_text(json.dumps(chapters, indent=2))
     print('video ready:', round(total), 'seconds'); print(json.dumps(chapters, indent=1))

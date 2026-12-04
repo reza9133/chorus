@@ -3,7 +3,7 @@ import { $, fmtGEN, esc, ICON } from '../util.js';
 import { views } from '../contract.js';
 import { mountHero } from '../hero.js';
 import { qCard, tickCountdowns } from '../qcard.js';
-import { CHAPTERS, VIDEO } from '../chapters.js';
+import { CHAPTERS } from '../chapters.js';
 
 initLayout({ page: 'home' });
 mountHero($('#hero'));
@@ -22,11 +22,7 @@ tickCountdowns();
 })();
 
 /* video */
-const v = $('#demo-video'); v.src = VIDEO.src; v.poster = VIDEO.poster;
-const playBtn = $('#demo-play');
-const start = () => { playBtn.style.display = 'none'; v.play(); };
-playBtn.onclick = start; $('#watch').addEventListener('click', () => setTimeout(start, 600));
-v.addEventListener('pause', () => { if (v.currentTime < 0.2) playBtn.style.display = ''; });
-$('#chapters').innerHTML = CHAPTERS.map((c) => `<button class="chapter" data-t="${c.t}"><time>${Math.floor(c.t / 60)}:${String(c.t % 60).padStart(2, '0')}</time><b>${esc(c.title)}</b></button>`).join('');
-$('#chapters').addEventListener('click', (e) => { const b = e.target.closest('.chapter'); if (b) { playBtn.style.display = 'none'; v.currentTime = +b.dataset.t; v.play(); } });
+import { mountPlayer } from '../player.js';
+const player = mountPlayer({ video: $('#demo-video'), play: $('#demo-play'), list: $('#chapters') });
+$('#watch').addEventListener('click', () => setTimeout(() => player.start(), 700));
 if (!CHAPTERS.length) $('#demo-grid').style.gridTemplateColumns = '1fr';
