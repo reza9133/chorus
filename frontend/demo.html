@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video demo · Chorus</title><meta name="description" content="A guided video tour of Chorus: connect, switch network, ask, seal, reveal, adjudicate and withdraw.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+<section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Demo</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Video demo</h1><p>A start-to-finish walkthrough of one question: connect a wallet, switch to Studionet, ask, seal an answer, reveal, adjudicate and withdraw.</p></div></section>
+<div class="container"><div class="grid" style="grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);gap:28px;align-items:start" id="grid">
+  <div><div class="video-card"><video id="v" controls preload="metadata" playsinline></video><button class="play" id="play" aria-label="Play the demo video"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></span></button></div>
+    <p class="muted" style="font-size:.88rem;margin-top:12px">The recording was made with the real, built site against a scripted Studionet (so every state — gate, reveal, adjudication — appears in about five minutes). On the live site the same screens talk to the contract at <span class="mono">0x4478…Ca88b</span>. <a id="dl" href="media/chorus-demo.mp4" download>Download the video</a>.</p></div>
+  <div><h3>Chapters</h3><div class="chapters" id="chapters"></div></div></div>
+  <div class="section tight"><div class="section-head"><h2>Follow along</h2><p>The same path, step by step.</p></div>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Connect</h3><p>Press <b>Connect wallet</b> and pick your wallet from the EIP-6963 list. The header shows your address; the menu has <i>Disconnect</i>.</p></div>
+      <div class="card"><h3>2 · Switch network</h3><p>If the wallet is not on Studionet a banner appears. <b>Switch to Studionet</b> adds and selects chain 61999.</p></div>
+      <div class="card"><h3>3 · Ask</h3><p>Write a question with one objective answer, set reward, stake and windows. Validators run the gate before anything is locked.</p></div>
+      <div class="card"><h3>4 · Seal</h3><p>As a reporter, type your answer. Only its SHA-256 commitment goes on chain; the salt stays in <i>My answers</i>.</p></div>
+      <div class="card"><h3>5 · Reveal &amp; adjudicate</h3><p>After the commit window, reveal. When the reveal window closes, adjudicate: validators group answers by meaning.</p></div>
+      <div class="card"><h3>6 · Withdraw</h3><p>Winners are credited on the ledger. Open <b>Account</b> and withdraw your credit to your wallet.</p></div></div>
+    <div class="alert info" style="margin-top:26px">ℹ️<div><b>See a real finished question.</b> The project’s live run on Studionet resolved <a href="question.html?asker=0xcc0152365B7CFcE571310e726B982b69CF03A1ef&amp;id=LIVE-20261202105009-AU">LIVE-20261202105009-AU</a> with real validators and a real model: a strict-majority ruling, the validator groups and every payout.</div></div></div>
+</div></main><script type="module" src="/src/pages/demo.js"></script></body></html>

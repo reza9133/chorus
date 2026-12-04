@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My sealed answers · Chorus</title><meta name="description" content="Your sealed answers and salts, stored only in this browser. Back them up before the reveal window.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+  <section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / My answers</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">My sealed answers</h1><p>Your answers and salts live <b>only in this browser</b>. You need the salt to reveal; if you lose it, your stake is forfeited. Export a backup and keep it somewhere safe.</p></div></section>
+  <div class="container">
+    <div class="alert warn">⚠️<div><b>This vault is local.</b> Clearing site data, switching browsers or devices removes it. Never share your salt before the reveal window — anyone holding it can see your answer.</div></div>
+    <div class="toolbar"><div class="btn-row"><button class="btn primary" id="export">Download backup</button><label class="btn" for="import" style="cursor:pointer">Import backup</label><input type="file" id="import" accept="application/json" hidden></div><label class="muted" style="font-size:.9rem;display:flex;gap:8px;align-items:center"><input type="checkbox" id="mineonly" checked> only the connected wallet</label></div>
+    <div id="drop" class="drop" style="margin-bottom:22px">Drop a <code>chorus-vault-backup.json</code> file here to restore your answers</div>
+    <div id="list"></div>
+  </div>
+</main><script type="module" src="/src/pages/vault.js"></script></body></html>

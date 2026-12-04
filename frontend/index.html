@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chorus — a semantic Schelling-point oracle on GenLayer</title>
+  <meta name="description" content="Ask a question in plain language, lock a reward, and let strangers answer in their own words. Chorus pays the people whose answers mean the same thing and publishes the ruling on chain.">
+  <meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:title" content="Chorus — semantic Schelling-point oracle"><meta property="og:description" content="The AI reads meaning; deterministic code moves money. Built on GenLayer.">
+</head>
+<body>
+<main>
+  <section class="hero"><div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Semantic oracle · GenLayer Studionet</span>
+      <h1>Open questions, answered in <em class="accent">anyone’s</em> words. Settled by what they <span class="shine">mean</span>.</h1>
+      <p class="lead">Ask in plain language and lock a reward. Strangers answer in their own words and in any language. Chorus pays the people whose answers say the same thing — if they are a strict majority — and publishes the shared claim on chain as a ruling other contracts can read.</p>
+      <div class="btn-row"><a class="btn primary lg" href="ask.html">Ask a question</a><a class="btn lg" href="explore.html">Explore questions</a><a class="btn ghost lg" href="#demo" id="watch">▶ Watch the demo</a></div>
+    </div>
+    <div class="hero-card reveal"><canvas id="hero" aria-label="Animation: answers in several languages converge on one ruling"></canvas><div class="caption"><span>Answers</span><span>→ one claim</span></div></div>
+  </div>
+  <div class="container"><div class="stats reveal" id="stats">
+    <div class="stat"><b id="s-q"><span class="skeleton" style="display:inline-block;width:60px">&nbsp;</span></b><span>Questions on chain</span></div>
+    <div class="stat"><b id="s-r">…</b><span>Rewards in escrow (GEN)</span></div>
+    <div class="stat"><b id="s-s">…</b><span>Stakes locked (GEN)</span></div>
+    <div class="stat"><b id="s-l">…</b><span>Ledger status</span></div></div></div></section>
+
+  <section class="section" id="how"><div class="container">
+    <div class="section-head reveal"><span class="eyebrow">How it works</span><h2>The life of a question</h2><p>Four moves, from a plain-language question to a ruling any contract can read. Commitments are sealed with SHA-256, so nobody can copy or change an answer.</p></div>
+    <div class="flow">
+      <div class="flow-step reveal"><div class="n">1</div><h3>Ask</h3><p>Escrow a reward. GenLayer validators judge whether the question has one knowable answer <i>before</i> any value is locked.</p></div>
+      <div class="flow-step reveal d1"><div class="n">2</div><h3>Seal</h3><p>Reporters stake a bond and commit a hash of their answer plus a secret salt. Nothing is visible yet.</p></div>
+      <div class="flow-step reveal d2"><div class="n">3</div><h3>Reveal</h3><p>After the commit window, reporters reveal. The contract recomputes every hash and refuses mismatches.</p></div>
+      <div class="flow-step reveal d3"><div class="n">4</div><h3>Adjudicate</h3><p>Validators group answers that mean the same. A strict majority wins the reward plus all forfeited stakes.</p></div>
+    </div></div></section>
+
+  <section class="section band" id="ai"><div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Where the AI sits</span><h2>Four bounded jobs. Zero control over money.</h2><p>“Canberra”, “The capital of Australia is Canberra.” and the same sentence in Persian are one claim. No deterministic code can see that; GenLayer validators can. Each AI step is a classification that independent validators must reproduce.</p></div>
+    <div class="grid g4">
+      <div class="card hover reveal"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><span class="role-tag">Gate</span><h3>Suitability gate</h3><p>Before value is locked, validators agree on a verdict: clear, ambiguous, subjective, not yet knowable or unsafe.</p></div>
+      <div class="card hover reveal d1"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="17" r="3"/><path d="M9.2 9.2l1.8 5M14.8 9.2L13 14.2"/></svg></div><span class="role-tag">Referee</span><h3>Semantic referee</h3><p>Validators partition revealed answers into groups that assert the same claim, in any language or notation.</p></div>
+      <div class="card hover reveal d2"><div class="card-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v5l-4 2v-7z"/></svg></div><span class="role-tag">Screen</span><h3>Injection screen</h3><p>Answers that try to instruct the referee are flagged. A flagged answer can never win and cannot hollow out a majority.</p></div>
+      <div class="card hover reveal d3"><div class="card-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div><span class="role-tag">Ruling</span><h3>Published ruling</h3><p>The winning group’s shared claim is stored on chain and readable with <code>get_ruling</code>.</p></div>
+    </div>
+    <div class="never reveal">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span><b>It never moves money.</b> Payouts come from deterministic code and the agreed membership.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span><b>It never judges truth.</b> It only says which answers claim the same thing.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span><b>Majority is measured against all answers.</b> Flagging cannot shrink the denominator.</span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span><b>Its prose authorizes nothing.</b> Claims and rationale are stored for transparency only.</span></div>
+    </div></div></section>
+
+  <section class="section" id="latest"><div class="container">
+    <div class="toolbar"><div><span class="eyebrow">Live from Studionet</span><h2 style="margin:8px 0 0">Latest questions</h2></div><a class="btn" href="explore.html">See all →</a></div>
+    <div class="q-list" id="latest-list"><div class="loading-block"><span class="cs lg"><i></i><i></i><i></i><b></b></span><span>Reading the contract…</span></div></div></div></section>
+
+  <section class="section tight"><div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Rules at a glance</span><h2>Simple enough to audit</h2></div>
+    <div class="grid g3">
+      <div class="card reveal"><h3>Strict majority</h3><p>A group wins only with <b>more than half of all revealed answers</b>. Exactly half is not a majority, so two groups can never both win.</p></div>
+      <div class="card reveal d1"><h3>Winners split everything</h3><p>Winners get their stake back plus an equal share of <code>reward + every forfeited stake</code>. The remainder goes to the earliest winner.</p></div>
+      <div class="card reveal d2"><h3>No punishment for dissent</h3><p>With no ruling, honest reporters are refunded and the reward returns to the asker. Only no-shows and flagged answers forfeit.</p></div>
+      <div class="card reveal"><h3>Pull payments</h3><p>Settlement only moves numbers on an internal ledger. Everyone later withdraws <i>only their own</i> credit in a single transfer.</p></div>
+      <div class="card reveal d1"><h3>Bounded adjudication</h3><p>At most 6 calls and 3 inconclusive assessments per question, with a cooldown that doubles from 60 seconds.</p></div>
+      <div class="card reveal d2"><h3>Sized for focus</h3><p>3 to 12 reporters, answers up to 240 characters, questions up to 400. Windows from 2 minutes to 7 days.</p></div>
+    </div></div></section>
+
+  <section class="section band" id="demo"><div class="container">
+    <div class="section-head reveal"><span class="eyebrow">Video demo</span><h2>See Chorus in action</h2><p>A guided tour: connect a wallet, switch to Studionet, ask a question, seal and reveal answers, let the validators adjudicate, and withdraw.</p></div>
+    <div class="grid" style="grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:28px;align-items:start" id="demo-grid">
+      <div class="video-card reveal"><video id="demo-video" controls preload="metadata" playsinline></video><button class="play" id="demo-play" aria-label="Play the demo video"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg></span></button></div>
+      <div><h3>Chapters</h3><div class="chapters" id="chapters"></div><p class="muted" style="font-size:.86rem;margin-top:14px">The recording uses a scripted Studionet so it can show every state. <a href="demo.html">Open the full walkthrough →</a></p></div></div></div></section>
+
+  <section class="section tight"><div class="container"><div class="grid g2" style="align-items:center;gap:40px">
+    <div class="reveal"><span class="eyebrow">For builders</span><h2>Use Chorus as an oracle</h2><p>A ruling is “what a strict majority of staked reporters independently said”, not a proof of truth. Read it from a frontend or from another Intelligent Contract; <code>resolved</code> is the only flag that means a ruling exists.</p><div class="btn-row"><a class="btn primary" href="oracle.html">Open the oracle lookup</a><a class="btn" href="api.html">Contract API</a></div></div>
+    <div class="reveal d1"><pre><code>import { createClient } from "genlayer-js";
+import { studionet } from "genlayer-js/chains";
+
+const client = createClient({ chain: studionet });
+const r = await client.readContract({
+  address: "0x4478…Ca88b",
+  functionName: "get_ruling",
+  args: [askerAddress, "my-question-id"],
+});
+if (r.resolved) console.log(r.ruling, r.support, r.revealed);</code></pre></div></div></div></section>
+
+  <section class="section tight"><div class="container"><div class="cta reveal"><h2>Put a question to the crowd</h2><p>Connect a wallet, pick a question with one knowable answer, and let Chorus find the Schelling point.</p><div class="btn-row" style="justify-content:center"><a class="btn gold lg" href="ask.html">Ask a question</a><a class="btn lg" href="docs.html">Read the docs</a></div></div></div></section>
+</main>
+<script type="module" src="/src/pages/home.js"></script>
+</body></html>

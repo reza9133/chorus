@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account &amp; credit · Chorus</title><meta name="description" content="Your Chorus ledger credit, record and the contract's solvency.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+  <section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Account</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Account &amp; credit</h1><p>Chorus uses pull payments: settlement only moves numbers on an internal ledger. Deposit GEN to stake or fund rewards, and withdraw your own credit whenever it is not locked.</p></div></section>
+  <div class="container" style="display:grid;gap:26px">
+    <div class="field" style="max-width:560px;margin:0"><label for="who">Address <span class="hint" id="whohint"></span></label><input type="text" id="who" placeholder="0x… (defaults to your wallet)" spellcheck="false"></div>
+    <div id="body"><div class="loading-block"><span class="cs lg"><i></i><i></i><i></i><b></b></span><span>Reading the ledger…</span></div></div>
+  </div>
+</main><script type="module" src="/src/pages/account.js"></script></body></html>

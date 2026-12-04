@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle lookup · Chorus</title><meta name="description" content="Read a Chorus ruling by asker and question id, and copy integration snippets.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+  <section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Oracle</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Oracle lookup</h1><p>A Chorus ruling means “what a strict majority of staked reporters independently said”. Read it by <code>asker</code> + <code>question id</code>; <code>resolved</code> is the only flag that means a ruling exists.</p></div></section>
+  <div class="container layout-2">
+    <div style="display:grid;gap:22px;min-width:0">
+      <form class="card" id="f"><div class="field"><label for="asker">Asker address</label><input type="text" id="asker" placeholder="0x…" spellcheck="false"></div>
+        <div class="field"><label for="qid">Question id</label><input type="text" id="qid" placeholder="my-question-id" spellcheck="false"></div>
+        <div class="btn-row"><button class="btn primary" id="go">Read ruling</button><button type="button" class="btn ghost" id="mine">Use my address</button></div></form>
+      <div id="out"></div>
+    </div>
+    <aside class="card"><h3>Integrate</h3>
+      <div class="tabs code-tabs" id="tabs"><button class="tab on" data-t="js">genlayer-js</button><button class="tab" data-t="py">Intelligent Contract</button><button class="tab" data-t="shape">Response</button></div>
+      <div id="snip"></div></aside>
+  </div>
+</main><script type="module" src="/src/pages/oracle.js"></script></body></html>

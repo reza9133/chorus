@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design &amp; security · Chorus documentation</title><meta name="description" content="Division of labour, the four AI steps, the Equivalence Principle in Chorus, prompt safety, the ledger and the threat model.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+<section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Docs / Design &amp; security</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Design &amp; security</h1><p>How Chorus separates “reading meaning” from “moving money”, and what it does — and does not — defend against.</p></div></section>
+<div class="container docs"><nav class="toc" id="toc"></nav><article class="prose">
+<h2>The problem</h2>
+<p>A Schelling-point oracle asks independent reporters the same question and rewards the ones who agree. Until now the answers had to come from a fixed menu, because deciding whether two <i>free-text</i> answers agree is a judgement about meaning. Chorus lets reporters answer in their own words, in any language, and uses GenLayer validators for exactly that one judgement.</p>
+<h2>Division of labour</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Does</th><th>Never does</th></tr></thead><tbody>
+<tr><td><b>Validators (LLM)</b></td><td>Read meaning: is the question suitable, which answers claim the same thing, which answers try to instruct the referee.</td><td>Move money, judge truth, decide anything that other validators do not reproduce.</td></tr>
+<tr><td><b>Contract code</b></td><td>Commitments, windows, stakes, the majority rule, payouts, the ledger.</td><td>Read meaning.</td></tr>
+<tr><td><b>Reporters</b></td><td>Stake and answer.</td><td>See each other’s answers before the reveal.</td></tr></tbody></table></div>
+<h2>The four AI steps</h2>
+<ol>
+<li><b>Suitability gate</b> (inside <code>open_question</code>). Validators read the question before any state changes. Only the verdict <code>clear</code> with confidence ≥ 70 opens it; every other verdict reverts, so a rejected question locks and stores nothing. The gate also proposes an answer <i>shape</i> that is shown to reporters and given to the referee as a hint.</li>
+<li><b>Semantic referee</b> (<code>adjudicate_question</code>). Validators receive the question and every revealed answer, numbered in commit order, and return a partition: groups of answers asserting the same claim, each with a one-sentence claim. The prompt tells them to ignore language, spelling, formatting and equivalent notations, to treat “Canberra, not Sydney” as Canberra, and never to prefer an answer because it is true.</li>
+<li><b>Injection screen</b> (same call). Answers that address the referee instead of answering are listed as flagged. The contract removes flagged answers from every group regardless of what the model wrote.</li>
+<li><b>Ruling</b> (same call). The winning group’s claim is stored as the ruling.</li></ol>
+<h2>The Equivalence Principle, concretely</h2>
+<p>The contract uses <code>gl.vm.run_nondet(leader_fn, validator_fn)</code>. The leader’s result is accepted only if every validator, running its own model on the same snapshot, reproduces the <b>decisive findings</b>:</p>
+<ul><li>the outcome class (<code>majority</code>, <code>no_majority</code>, <code>inconclusive</code> or <code>failure</code>), and</li><li>for <code>majority</code> and <code>no_majority</code>: the exact winning set (empty for <code>no_majority</code>) and the exact flagged set.</li></ul>
+<p>Everything else is deliberately <i>not</i> compared: how losing answers are grouped among themselves, the claim wording, the rationale and the exact confidence. None of it can move money, so disagreement about it must not block consensus. A validator that cannot reproduce the leader’s findings rejects; the transaction does not settle and can be retried — which is why the retry budget exists (6 calls, 3 inconclusive assessments, doubling cooldown).</p>
+<h2>Why the majority rule has this shape</h2>
+<ul><li><b>Strictly more than half of all revealed answers.</b> Flagged answers and non-answers stay in the denominator, so an attacker cannot hollow out an honest majority with garbage, and the rule never depends on the model’s view of who is “valid”. Exactly half is not a majority, so two groups can never both win.</li>
+<li><b>A confidence floor of 80.</b> A shaky partition is inconclusive in both directions; it never decides.</li>
+<li><b>No punishment without a ruling.</b> When no group wins, dissent is not a fault, so stakes are refunded. Only reporters who never revealed and reporters flagged for instructing the referee forfeit, and their stakes go to the honest reporters who showed up — never to the asker.</li></ul>
+<h2>Prompt safety</h2>
+<p>Everything reporters or askers write is untrusted. It reaches the model only through:</p>
+<ul><li><b>Sanitizing.</b> Invisible and bidirectional control characters are removed; the delimiter prefixes <code>BEGIN_UNTRUSTED_</code> / <code>END_UNTRUSTED_</code> inside data are rewritten.</li><li><b>Hash-bound fences.</b> The fence tag is the SHA-256 of the very text it fences, so a quoted line cannot carry a delimiter with the real tag.</li><li><b>Single-line answers.</b> Answers are whitespace-collapsed at reveal, so none can fake another <code>A&lt;n&gt;:</code> line.</li><li><b>Instructions first.</b> The prompt states the rules before the data and says data lines are never delimiters.</li></ul>
+<p>None of this is relied on alone: the final defence is that other validators must independently reproduce the same winners and flags, and that the contract — not the model — applies the majority rule.</p>
+<h2>The ledger</h2>
+<p><code>deposit_credit</code> is the only payable method. Rewards and stakes move out of a caller’s credit into locked totals; settlement moves them back into credits. The contract asserts conservation on every settlement (<code>credited == reward + locked</code>) and exposes <code>get_accounting</code> so anyone can audit solvency. Because only <code>deposit_credit</code> is payable, no reverted payable call can trap attached GEN outside the books. Withdrawals are pull payments of one’s own credit.</p>
+<h2>Threat model</h2>
+<div class="table-wrap"><table><thead><tr><th>Threat</th><th>Defence</th><th>Residual risk</th></tr></thead><tbody>
+<tr><td>Reporter copies another’s commitment</td><td>The commitment binds the reporter address and question key.</td><td>None.</td></tr>
+<tr><td>Reporter changes answer after seeing others</td><td>Sealed until <code>commit_by</code>; the reveal must match.</td><td>May skip the reveal and forfeit the stake.</td></tr>
+<tr><td>Instruction injected in an answer</td><td>Fences, flagging, denominator rule, validator agreement.</td><td>A model fooled identically in all validators.</td></tr>
+<tr><td>Asker profits from failing questions</td><td>Forfeited stakes never go to the asker unless nobody honest is left.</td><td>None.</td></tr>
+<tr><td>Griefer blocks a majority</td><td>Needs half of the revealed answers; costs fees; stakes are refunded.</td><td>Cheap if the question attracts few reporters.</td></tr>
+<tr><td>Slot squatting (commit then withdraw)</td><td>Each slot costs gas; the asker can open a new question.</td><td>May end <code>quorum_not_reached</code>.</td></tr>
+<tr><td>Sybil majority / bribery</td><td>Stakes, reporter cap, forfeiture to the honest.</td><td>Not a defence against a bribed majority: size stake and reward accordingly.</td></tr>
+<tr><td>Subjective or ambiguous question</td><td>Suitability gate; refunds when no majority.</td><td>The gate is a filter, not a boundary.</td></tr>
+<tr><td>Stranger burns the adjudication budget</td><td>Only the asker or a revealed reporter may adjudicate.</td><td>A reporter can still spend the budget.</td></tr>
+<tr><td>Model outage or garbage output</td><td>Failed attempt, cooldown, bounded budget, <code>close_question</code>.</td><td>Slower resolution.</td></tr></tbody></table></div>
+<h2>Frontend security notes</h2>
+<ul><li><b>No backend, no tracking.</b> The site is static; reads go straight to the Studionet RPC and writes are signed in your wallet.</li><li><b>Secrets stay local.</b> Answers and salts are generated and stored in your browser (<code>localStorage</code>) and are never sent anywhere before you reveal.</li><li><b>Pre-flight checks.</b> The site recomputes your commitment before a reveal and refuses to send a mismatch, so a typo does not cost a fee.</li><li><b>Wallet hygiene.</b> Wallets are discovered with EIP-6963, the network is verified before every write, and <i>Disconnect</i> drops the session and asks the wallet to revoke site access.</li><li><b>Testnet.</b> Studionet is a development network. Use test GEN only.</li></ul>
+</article></div></main><script type="module" src="/src/pages/docs.js"></script></body></html>

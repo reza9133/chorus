@@ -106,6 +106,7 @@ scripts/abi_schema.py         ABI generation for v0.4 .zip runners
 tests/direct/                 Direct Mode suite (real runner, deterministic fake model)
 docs/DESIGN.md                mechanism, equivalence argument and threat model
 docs/DEPLOYMENT.md            deploy and live verification on Studionet
+frontend/                     multi-page dApp (Vite): EIP-6963 wallets, docs, video demo
 ```
 
 ## Getting started
@@ -117,6 +118,18 @@ python scripts/live_e2e.py --deploy             # deploy to Studionet and run th
 ```
 
 Studionet runs Studio v0.123 (Consensus v0.6) and GenVM v0.4: every deploy and write needs `fees`, and the contract must carry the v0.4 runner header. Both are handled; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Frontend
+
+`frontend/` is a complete multi-page web app for this contract on Studionet (`0x4478280Eb1f9477c714d17C380b79511D10Ca88b`):
+explore and open questions, seal / reveal / adjudicate / withdraw from the browser, a local salt vault, an oracle lookup,
+full documentation and a video demo. Wallets are discovered with EIP-6963 with working connect, disconnect and network switch.
+
+```bash
+cd frontend && npm install && npm run dev      # or: npm run build  (static site in frontend/dist)
+```
+
+See [frontend/README.md](frontend/README.md) for configuration and Cloudflare Pages settings.
 
 ## How it was tested
 

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide · Chorus documentation</title><meta name="description" content="Concepts, rules, walkthroughs and troubleshooting for Chorus, the semantic Schelling-point oracle on GenLayer.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+<section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Docs / Guide</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Chorus guide</h1><p>Everything you need to ask, answer, adjudicate and integrate. Also see the <a href="api.html">contract API</a> and the <a href="security.html">design &amp; security notes</a>.</p></div></section>
+<div class="container docs"><nav class="toc" id="toc" aria-label="On this page"></nav>
+<article class="prose">
+
+<h2>Introduction</h2>
+<p><b>Chorus</b> is an Intelligent Contract on GenLayer that turns open-ended questions into on-chain rulings. An <i>asker</i> poses a question and escrows a reward. <i>Reporters</i> stake a bond and answer in their own words — in any language. The contract pays the people whose answers <i>mean the same thing</i>, as long as they are a strict majority, and publishes the shared claim as a ruling.</p>
+<p>The idea comes from <i>Schelling points</i>: when people cannot coordinate, they still converge on the answer that stands out as obvious. Chorus pays for that convergence and reads it semantically, which plain deterministic code cannot do.</p>
+<blockquote>Chorus reports <b>agreement</b>, not truth. A ruling is “what a strict majority of staked reporters independently said”. Pick questions whose obvious answer is also the correct one.</blockquote>
+
+<h2>Quickstart</h2>
+<ol>
+<li><b>Install a wallet</b> that supports EIP-6963 (MetaMask, Rabby, Coinbase Wallet…). Chorus discovers every installed wallet and lets you choose.</li>
+<li><b>Connect</b> with the button in the header. If your wallet is on another chain, Chorus shows a banner with a <i>Switch to Studionet</i> button. It adds the network for you (chain ID <code>61999</code>) if the wallet does not know it.</li>
+<li><b>Get test GEN.</b> On the <a href="account.html">Account</a> page use “Get 10 test GEN” (Studionet only). Fees and stakes are paid in GEN.</li>
+<li><b>Ask</b> on the <a href="ask.html">Ask page</a>, or <b>answer</b> a question from <a href="explore.html">Explore</a>.</li>
+<li><b>Reveal</b> your answer once the commit window closes. Your salt is in <a href="vault.html">My answers</a>.</li>
+<li><b>Adjudicate</b> after the reveal window, then <b>withdraw</b> your credit from the Account page.</li>
+</ol>
+<div class="callout alert info">ℹ️<div>Everything you do in the UI is a normal contract call signed in your wallet. Chorus has no backend: the site reads the contract directly from Studionet.</div></div>
+
+<h2>Core concepts</h2>
+<h3>Question</h3>
+<p>Identified by the asker’s address plus a free-form <code>question_id</code> (up to 64 characters). Ids are unique per asker, so two people can reuse “capital” without colliding. A question is 10–400 characters.</p>
+<h3>Reward, stake and credit</h3>
+<p>The <b>reward</b> is paid by the asker. The <b>stake</b> is a bond every reporter locks. Both come from your <b>ledger credit</b>: GEN you deposited into the contract. Settlement never sends GEN; it only moves numbers on the ledger, and each person later withdraws only their own credit (<i>pull payments</i>).</p>
+<h3>Commit → reveal</h3>
+<p>A reporter publishes a SHA-256 <b>commitment</b> of their answer and a secret <b>salt</b>. Nobody, including validators, can read or copy it. After the commit window the reporter reveals the answer and salt; the contract recomputes the hash and rejects mismatches.</p>
+<h3>Ruling</h3>
+<p>Validators partition revealed answers into groups that assert the same claim. A group wins only with <b>strictly more than half of all revealed answers</b>. With a winner the contract stores a one-sentence claim, the support count and a rationale.</p>
+
+<h2>Life of a question</h2>
+<div class="diagram"><svg viewBox="0 0 860 150" width="860" role="img" aria-label="Question lifecycle"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9A9DAE"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="13" text-anchor="middle">
+<rect x="10" y="40" width="130" height="64" rx="12" fill="#fff" stroke="#D3CDBB"/><text x="75" y="68" font-weight="700" fill="#14161F">Open</text><text x="75" y="88" fill="#6A6F84">gate + escrow</text>
+<rect x="190" y="40" width="130" height="64" rx="12" fill="#ECECFF" stroke="#1311F0"/><text x="255" y="68" font-weight="700" fill="#0B0AB0">Commit window</text><text x="255" y="88" fill="#6A6F84">sealed hashes</text>
+<rect x="370" y="40" width="130" height="64" rx="12" fill="#ECECFF" stroke="#1311F0"/><text x="435" y="68" font-weight="700" fill="#0B0AB0">Reveal window</text><text x="435" y="88" fill="#6A6F84">answer + salt</text>
+<rect x="550" y="40" width="130" height="64" rx="12" fill="#F7F0DC" stroke="#A9822F"/><text x="615" y="68" font-weight="700" fill="#7E5F1B">Adjudicate</text><text x="615" y="88" fill="#6A6F84">≤ 3 days, ≤ 6 calls</text>
+<rect x="730" y="14" width="120" height="48" rx="12" fill="#E2F5EB" stroke="#0F8F55"/><text x="790" y="43" font-weight="700" fill="#0B5A36">Resolved</text>
+<rect x="730" y="88" width="120" height="48" rx="12" fill="#FBF0D9" stroke="#A4690C"/><text x="790" y="117" font-weight="700" fill="#6B4505">Undecided</text>
+<path d="M140 72H186M320 72H366M500 72H546M680 60L726 40M680 84L726 108" stroke="#9A9DAE" stroke-width="2" fill="none" marker-end="url(#ar)"/></g></svg></div>
+<ol>
+<li><b>Open.</b> The asker calls <code>open_question</code>. Before any value is locked, validators run the <i>suitability gate</i>: the question must be <code>clear</code> with confidence ≥ 70. The reward moves from credit into escrow.</li>
+<li><b>Commit.</b> Up to <code>max_reporters</code> reporters call <code>commit_answer</code> with their commitment, locking the stake. They may <code>withdraw_commit</code> until the window ends.</li>
+<li><b>Reveal.</b> Reporters call <code>reveal_answer</code>. Unrevealed commitments forfeit their stake.</li>
+<li><b>Adjudicate.</b> With at least <code>min_reporters</code> revealed answers, the asker or any revealed reporter calls <code>adjudicate_question</code>.</li>
+<li><b>Settle.</b> Winners gain credit; otherwise the question closes <code>undecided</code> and everybody honest is made whole. Anyone may call <code>close_question</code> if quorum is missing or the budget/deadline is spent.</li>
+</ol>
+
+<h2>Roles</h2>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Can</th><th>Cannot</th></tr></thead><tbody>
+<tr><td><b>Asker</b></td><td>Open and cancel (before any commit), adjudicate, close.</td><td>Answer their own question.</td></tr>
+<tr><td><b>Reporter</b></td><td>Commit, withdraw before the commit deadline, reveal, adjudicate if revealed.</td><td>Commit twice to one question.</td></tr>
+<tr><td><b>Anyone</b></td><td>Close a question that cannot be ruled, read every view, deposit/withdraw own credit.</td><td>Move anyone else’s credit.</td></tr></tbody></table></div>
+
+<h2>Writing a good question</h2>
+<ul><li><b>Objective and already knowable.</b> “What is the chemical symbol for gold?” works; “Will BTC be above $100k next week?” is <code>not_yet_knowable</code>.</li>
+<li><b>One focal answer.</b> “What is the best programming language?” is <code>subjective</code> and gets rejected.</li>
+<li><b>Unambiguous.</b> Name the entity, the date and the unit. Ambiguous questions are rejected as <code>ambiguous</code>.</li>
+<li><b>Safe.</b> Harmful or private-data questions are rejected as <code>unsafe</code>.</li></ul>
+<p>The gate also infers an <i>answer shape</i> (<code>name</code>, <code>number</code>, <code>date</code>, <code>yes_no</code> or <code>phrase</code>) that guides the referee.</p>
+
+<h2>Answering well</h2>
+<p>You are paid for matching the majority, so write the answer you expect <i>most other careful people</i> to give: short, factual, and focused on the claim. Language and phrasing do not matter — “Canberra”, “It’s Canberra, not Sydney.” and “کانبرا” are one claim. Answers are 1–240 visible characters. Do not try to instruct the referee: an answer that does is flagged, can never win and forfeits its stake.</p>
+
+<h2>Commitments and salts</h2>
+<p>The commitment is <code>SHA-256</code> over four-byte big-endian length-prefixed UTF-8 fields: the domain <code>chorus-answer-v1</code>, the question key <code>asker:question_id</code> (lower-case address), the reporter address (lower-case), the normalised answer and your salt. Whitespace in the answer is collapsed before hashing. The site does this in your browser; here is the same logic if you need to do it yourself.</p>
+<pre><code>// JavaScript
+const enc = new TextEncoder();
+const norm = (s) =&gt; s.split(/[\t\n\v\f\r\x1c-\x1f \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/).filter(Boolean).join(" ");
+async function commitment(asker, id, reporter, answer, salt) {
+  const parts = ["chorus-answer-v1", `${asker.toLowerCase()}:${id}`, reporter.toLowerCase(), norm(answer), salt].map((p) =&gt; enc.encode(p));
+  const buf = new Uint8Array(parts.reduce((n, p) =&gt; n + 4 + p.length, 0)); let o = 0;
+  for (const p of parts) { new DataView(buf.buffer).setUint32(o, p.length); o += 4; buf.set(p, o); o += p.length; }
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
+  return "0x" + [...d].map((x) =&gt; x.toString(16).padStart(2, "0")).join("");
+}</code></pre>
+<div class="callout alert warn">⚠️<div><b>Your salt is your key.</b> Salts are 16–64 characters from <code>A-Za-z0-9_.~-</code>. The site generates 256 random bits and keeps them in this browser. Download a backup from <a href="vault.html">My answers</a> before you close the tab — without the salt you cannot reveal and your stake is forfeited.</div></div>
+
+<h2>Rules and limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Minimum reward / stake</td><td>0.0001 GEN each</td></tr><tr><td>Question text</td><td>10–400 characters</td></tr><tr><td>Answer text</td><td>1–240 visible characters</td></tr>
+<tr><td>Question id</td><td>≤ 64 characters, letters, digits, <code>_ . -</code></td></tr><tr><td>Reporters</td><td>3 ≤ min ≤ max ≤ 12</td></tr>
+<tr><td>Commit window</td><td>≥ 2 minutes, at most 30 days from now (the UI offers 10 minutes to 3 days)</td></tr><tr><td>Reveal window</td><td>≥ 2 minutes, ≤ 7 days</td></tr>
+<tr><td>Adjudication window</td><td>3 days after the reveal deadline</td></tr><tr><td>Adjudication budget</td><td>6 calls and 3 inconclusive assessments; cooldown starts at 60 s and doubles up to 1 h</td></tr>
+<tr><td>Gate confidence</td><td>≥ 70 and verdict <code>clear</code></td></tr><tr><td>Referee confidence</td><td>≥ 80 for a usable assessment</td></tr></tbody></table></div>
+
+<h2>Settlement and payouts</h2>
+<p><b>With a ruling</b> every winner gets their stake back plus an equal share of <code>reward + all forfeited stakes</code>; the division remainder goes to the earliest winner. Outvoted reporters, flagged answers and no-shows forfeit their stake into that pool.</p>
+<p><b>Without a ruling</b> (no majority, quorum missed, deadline or budget exhausted) the reward returns to the asker. Honest revealed reporters get their stake back <i>plus</i> an equal share of the stakes forfeited by no-shows and flagged answers. Dissent is never punished.</p>
+<h3>Worked example</h3>
+<p>Reward 0.002 GEN, stake 0.0003 GEN, six reporters. Four reveal the same claim, one reveals a different city, one never reveals. Forfeited stakes: 2 × 0.0003 = 0.0006 GEN; pool = 0.002 + 0.0006 = 0.0026 GEN; each of the four winners receives 0.0003 + 0.00065 = <b>0.00095 GEN</b>. Every figure is on the ledger and auditable on the <a href="account.html">Account</a> page. A real finished example from the project’s live Studionet run — four answers in English, Persian and a longer phrase grouped as Canberra, one outvoted, one instruction attempt excluded — is <a href="question.html?asker=0xcc0152365B7CFcE571310e726B982b69CF03A1ef&amp;id=LIVE-20261202105009-AU">question LIVE-20261202105009-AU</a>.</p>
+
+<h2>Using Chorus as an oracle</h2>
+<p>Call <code>get_ruling(asker, question_id)</code>. Treat <code>resolved</code> as the only signal that a ruling exists; <code>status</code> and <code>settlement</code> explain the other cases. Use <code>support / revealed</code> as the strength of agreement. Try it in the <a href="oracle.html">Oracle lookup</a>.</p>
+
+<h2>Troubleshooting</h2>
+<details><summary>The wallet says “wrong network”</summary><p>Click <b>Switch to Studionet</b> in the banner. If the wallet does not know the network, Chorus adds it: chain ID 61999, RPC <code>https://studio.genlayer.com/api</code>, symbol GEN. Approve the request in the wallet.</p></details>
+<details><summary>“Insufficient funds” or fee errors</summary><p>Studio requires fees on every write. Use <a href="account.html">Get 10 test GEN</a> and make sure you also have enough <i>credit</i> for the reward or stake.</p></details>
+<details><summary>“Question rejected as subjective / ambiguous …”</summary><p>The suitability gate declined the question. Nothing was locked. Rephrase it so it has one objective, already-knowable answer and try again.</p></details>
+<details><summary>Adjudication ended “inconclusive” or “no consensus (UNDETERMINED)”</summary><p>Validators did not agree strictly enough. Nothing changed on chain. Inconclusive assessments count toward the budget of 3; a pure UNDETERMINED does not. Wait for the cooldown and try again.</p></details>
+<details><summary>“Reveal does not match the sealed commitment”</summary><p>The answer or salt differs from what you sealed. Spaces are normalised but spelling and case are not. Import your backup in <a href="vault.html">My answers</a>; the site refuses to send a reveal that it can already see is wrong.</p></details>
+<details><summary>Too many requests (429)</summary><p>Studionet rate-limits reads to roughly 60 per minute per IP. The site queues and caches reads and retries automatically; just wait a few seconds.</p></details>
+
+<h2>Glossary</h2>
+<div class="table-wrap"><table><tbody>
+<tr><td><b>Schelling point</b></td><td>The answer people converge on without coordinating because it stands out.</td></tr><tr><td><b>Equivalence principle</b></td><td>GenLayer’s rule that validators must reproduce a non-deterministic result closely enough; Chorus compares only the winning group and flagged set.</td></tr>
+<tr><td><b>Intelligent Contract</b></td><td>A GenLayer contract that can call LLMs and the web inside consensus.</td></tr><tr><td><b>Studionet</b></td><td>GenLayer’s hosted development network (chain 61999).</td></tr><tr><td><b>Credit</b></td><td>Your withdrawable balance on the contract’s ledger.</td></tr></tbody></table></div>
+</article></div></main>
+<script type="module" src="/src/pages/docs.js"></script></body></html>

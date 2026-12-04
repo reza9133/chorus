@@ -1,0 +1,300 @@
+{
+  "ctor": {
+    "params": [],
+    "kwparams": {}
+  },
+  "methods": {
+    "adjudicate_question": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "cancel_question": {
+      "params": [
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "close_question": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "commit_answer": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ],
+        [
+          "commitment_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "int",
+      "payable": false
+    },
+    "deposit_credit": {
+      "params": [],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "int",
+      "payable": true
+    },
+    "get_accounting": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_available_credit": {
+      "params": [
+        [
+          "owner_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "int"
+    },
+    "get_info": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_question": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_question_bundle": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_question_count": {
+      "params": [],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "int"
+    },
+    "get_record": {
+      "params": [
+        [
+          "owner_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_report": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ],
+        [
+          "reporter_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_reporters": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "get_ruling": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "list_questions": {
+      "params": [
+        [
+          "offset",
+          "int"
+        ],
+        [
+          "limit",
+          "int"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": true,
+      "ret": "dict"
+    },
+    "open_question": {
+      "params": [
+        [
+          "question_id",
+          "string"
+        ],
+        [
+          "question_text",
+          "string"
+        ],
+        [
+          "reward_wei",
+          "int"
+        ],
+        [
+          "stake_wei",
+          "int"
+        ],
+        [
+          "min_reporters",
+          "int"
+        ],
+        [
+          "max_reporters",
+          "int"
+        ],
+        [
+          "commit_by",
+          "int"
+        ],
+        [
+          "reveal_by",
+          "int"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "string",
+      "payable": false
+    },
+    "reveal_answer": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ],
+        [
+          "answer_text",
+          "string"
+        ],
+        [
+          "salt_text",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "withdraw_commit": {
+      "params": [
+        [
+          "asker_text",
+          "string"
+        ],
+        [
+          "question_id",
+          "string"
+        ]
+      ],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    },
+    "withdraw_credit": {
+      "params": [],
+      "kwparams": {},
+      "readonly": false,
+      "ret": "null",
+      "payable": false
+    }
+  }
+}

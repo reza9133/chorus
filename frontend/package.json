@@ -1,0 +1,25 @@
+{
+  "name": "chorus-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-page frontend for Chorus, the semantic Schelling-point oracle on GenLayer",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:demo": "vite build --mode demo --outDir dist-demo"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/source-serif-4": "^5.2.5",
+    "genlayer-js": "^2.2.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

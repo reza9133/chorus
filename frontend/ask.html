@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask a question · Chorus</title><meta name="description" content="Open a question on Chorus: escrow a reward, set the stake and windows, and let validators judge its suitability.">
+<meta name="theme-color" content="#FBFAF6"><link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
+<body><main>
+  <section class="page-head"><div class="container"><div class="crumbs"><a href="index.html">Home</a> / Ask</div><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Ask a question</h1><p>Pose a question with one objective, knowable answer. GenLayer validators screen it <i>before</i> any value is locked — a rejected question costs you nothing but the network fee.</p></div></section>
+  <div class="container layout-2">
+    <form class="card" id="form" autocomplete="off" novalidate>
+      <div class="field"><label for="text">Question <span class="counter" id="tcount">0 / 400</span></label>
+        <textarea id="text" maxlength="400" placeholder="e.g. What is the capital city of Australia?"></textarea>
+        <span class="hint">10–400 characters. One focal answer that independent people can look up.</span></div>
+      <div class="field"><label for="qid">Question id <button type="button" class="chip" id="regen" style="padding:2px 10px;font-size:.75rem">New id</button></label>
+        <input type="text" id="qid" maxlength="64" spellcheck="false"><span class="hint">Unique per asker. Letters, digits, <code>_ . -</code>; starts with a letter or digit; up to 64 characters.</span></div>
+      <div class="row2">
+        <div class="field"><label for="reward">Reward</label><div class="input-unit"><input type="text" id="reward" inputmode="decimal" value="0.01"><span>GEN</span></div><span class="hint">Escrowed from your credit. Minimum 0.0001.</span></div>
+        <div class="field"><label for="stake">Stake per reporter</label><div class="input-unit"><input type="text" id="stake" inputmode="decimal" value="0.001"><span>GEN</span></div><span class="hint">Each reporter locks this. Minimum 0.0001.</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="min">Minimum reporters</label><input type="number" id="min" min="3" max="12" value="3"><span class="hint">Quorum of <i>revealed</i> answers (3–12).</span></div>
+        <div class="field"><label for="max">Maximum reporters</label><input type="number" id="max" min="3" max="12" value="6"><span class="hint">Question fills up at this many commitments.</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="cwin">Commit window</label><select id="cwin"></select></div>
+        <div class="field"><label for="rwin">Reveal window</label><select id="rwin"></select></div>
+      </div>
+      <div id="errors"></div>
+      <div class="btn-row"><button type="submit" class="btn primary lg" id="submit">Open question</button><button type="button" class="btn ghost" id="example">Fill an example</button></div>
+    </form>
+    <aside class="sticky" style="display:grid;gap:20px">
+      <div class="card tint"><h3>Your plan</h3><dl class="kv" style="grid-template-columns:1fr 1fr;margin:0 0 14px" id="plan"></dl><div id="credit-note"></div></div>
+      <div class="card"><h3>What makes a good question</h3>
+        <ul style="padding-left:1.1em;margin:0 0 10px;color:var(--ink-2)"><li><b>Objective.</b> “Which city is the capital of France?”</li><li><b>Already knowable.</b> Not a forecast about the future.</li><li><b>One focal answer.</b> Not “the best movie”.</li><li><b>Safe.</b> Nothing harmful or private.</li></ul>
+        <p class="muted" style="font-size:.88rem;margin:0">The gate returns <code>clear</code>, <code>ambiguous</code>, <code>subjective</code>, <code>not_yet_knowable</code> or <code>unsafe</code>. Only <code>clear</code> with confidence ≥ 70 opens the question.</p></div>
+    </aside>
+  </div>
+</main><script type="module" src="/src/pages/ask.js"></script></body></html>
