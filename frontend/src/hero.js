@@ -64,7 +64,7 @@ export function mountHero(canvas) {
       ctx.beginPath(); ctx.roundRect(x, y, pw, ph, 16); ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(20,22,31,.18)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fill(); ctx.shadowColor = 'transparent';
       ctx.strokeStyle = '#B6E2CC'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = '#0F8F55'; ctx.font = '700 10.5px Inter Variable, Inter, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('RULING · 4 OF 6 · STRICT MAJORITY', x + 18, y + 22);
-      ctx.fillStyle = '#14161F'; ctx.font = '600 19px "Source Serif 4 Variable","Source Serif 4",Georgia,serif'; ctx.fillText('Canberra is the capital of Australia.', x + 18, y + 51);
+      ctx.fillStyle = '#14161F'; ctx.font = '600 19px "Source Serif 4 Variable","Source Serif 4",Georgia,serif'; ctx.fillText('Canberra', x + 18, y + 51);
       ctx.restore();
     }
     raf = requestAnimationFrame(frame);

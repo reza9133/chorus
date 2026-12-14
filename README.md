@@ -8,18 +8,18 @@ The hard part of an oracle like this has always been *deciding which free-text a
 
 > **Status.** Deployed on GenLayer Studionet at [`0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f`](https://explorer-studio.genlayer.com/address/0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f) and verified end to end with real validators and a real LLM: the live run passed **140 of 140 checks** ([report](reports/live-e2e-20261214T082854Z.md)). The contract, tests and the runner were also verified offline against the real GenVM v0.4 runner (`v0.6.0-rc16`) with a deterministic stand-in for the validators' model. Real model output is probabilistic, so a failed *semantic* live check on a re-run is a finding to inspect, not automatically a bug; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Live app:** <https://chorus-b3m.pages.dev/> · frontend source in [`frontend/`](frontend/).
 >
-> **v1.1.0 (this repository).** The ruling is now derived by contract code from the validated winners instead of being a sentence the referee model wrote (see [docs/DESIGN.md](docs/DESIGN.md#why-the-ruling-cannot-contradict-the-winners)). The address, live report and live app above are of v1.0.0 until v1.1.0 is redeployed and its live run is recorded (`python scripts/live_e2e.py --deploy`, then point `VITE_CHORUS_ADDRESS` or `frontend/src/config.js` at the new address).
+> **v1.1.0.** The ruling is derived by contract code from the validated winners instead of being a sentence the referee model wrote (see [docs/DESIGN.md](docs/DESIGN.md#why-the-ruling-cannot-contradict-the-winners)). The address, live report and live app above are of v1.1.0: the live run confirmed on the real network that the ruling is a verbatim winning answer and that every winner's group claim equals it.
 
 ## Where the AI sits, and what it may never do
 
-Chorus is useless without GenLayer's validators and the validators are harmless without Chorus. The AI has four jobs, and each one is a *bounded classification* whose decisive part must be reproduced by independent validators (the Equivalence Principle):
+Chorus is useless without GenLayer's validators and the validators are harmless without Chorus. The AI has three jobs, and each one is a *bounded classification* whose decisive part must be reproduced by independent validators (the Equivalence Principle). The fourth step, publishing the ruling, is plain contract code with no model text in it:
 
 | AI role | When | What validators must agree on |
 | --- | --- | --- |
 | **Suitability gate** | inside `open_question`, before any value is locked | the verdict: `clear`, `ambiguous`, `subjective`, `not_yet_knowable` or `unsafe` |
 | **Semantic referee** | `adjudicate_question` | the exact membership of the winning group |
 | **Injection screen** | same call | the exact set of answers that try to instruct the referee |
-| **Ruling** | after the call | nothing to compare: the contract derives the ruling from the agreed winners (a verbatim winning answer); the model writes no published text |
+| **Ruling** (code, not AI) | after the call | nothing to compare: the contract derives the ruling from the agreed winners (a verbatim winning answer); the model writes no published text |
 
 What the model **cannot** do, by construction:
 

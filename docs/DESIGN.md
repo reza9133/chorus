@@ -12,7 +12,7 @@ A Schelling-point oracle asks independent reporters the same question and reward
 | Contract code | commitments, windows, stakes, the majority rule, payouts, the ledger | read meaning |
 | Reporters | stake and answer | see each other's answers before the reveal |
 
-## The four AI steps
+## Three AI steps and the ruling
 
 1. **Suitability gate** (inside `open_question`). The validators read the question before any state changes. Only the verdict `clear` (confidence at least 70) opens the question; every other verdict reverts the transaction, so a rejected question locks nothing and stores nothing. The gate also proposes an answer *shape* (`name`, `number`, `date`, `yes_no`, `phrase`) which is stored, shown to reporters and given to the referee as a hint. Validators must reproduce the *outcome* (the verdict, or "inconclusive" below the confidence threshold); shape, note and exact confidence are metadata.
 2. **Semantic referee** (`adjudicate_question`). The validators receive the question and every revealed answer, numbered in commit order, and return a partition: groups of answers that assert the same claim, each with a one-sentence working note, plus the answers that instruct the referee. The working note is dropped when the output is read (see "Why the ruling cannot contradict the winners"). The prompt tells them to ignore language, spelling, formatting and equivalent notations, to treat "Canberra, not Sydney" as Canberra, to leave non-answers out of every group, and never to prefer an answer because it is true.

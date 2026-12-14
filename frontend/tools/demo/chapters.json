@@ -4,55 +4,55 @@
     "title": "The home page"
   },
   {
-    "t": 28,
+    "t": 27,
     "title": "Connect with EIP-6963"
   },
   {
-    "t": 42,
+    "t": 37,
     "title": "Switch to Studionet"
   },
   {
-    "t": 59,
+    "t": 48,
     "title": "Disconnect and reconnect"
   },
   {
-    "t": 82,
+    "t": 64,
     "title": "Get test GEN"
   },
   {
-    "t": 97,
+    "t": 78,
     "title": "Ask a question"
   },
   {
-    "t": 139,
+    "t": 112,
     "title": "The question page"
   },
   {
-    "t": 144,
+    "t": 117,
     "title": "Seal an answer"
   },
   {
-    "t": 186,
+    "t": 149,
     "title": "My answers"
   },
   {
-    "t": 196,
+    "t": 158,
     "title": "Reveal"
   },
   {
-    "t": 221,
+    "t": 181,
     "title": "Adjudicate"
   },
   {
-    "t": 244,
+    "t": 200,
     "title": "The ruling"
   },
   {
-    "t": 262,
+    "t": 218,
     "title": "Withdraw"
   },
   {
-    "t": 281,
+    "t": 235,
     "title": "Oracle & docs"
   }
 ]

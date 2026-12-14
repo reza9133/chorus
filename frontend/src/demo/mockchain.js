@@ -62,7 +62,7 @@ async function readRaw(fn, args = []) {
   switch (fn) {
     case 'get_question_count': return S.qs.length;
     case 'get_available_credit': return credit(a0);
-    case 'get_info': return { name: 'Chorus', version: '1.0.0' };
+    case 'get_info': return { name: 'Chorus', version: '1.1.0' };
     case 'get_accounting': { const l = lockedOf(); const cr = Object.values(S.credits).reduce((n, v) => n + v, 0n); const acc = cr + l.r + l.s; return { total_credits: cr, total_locked_rewards: l.r, total_locked_stakes: l.s, accounted_liabilities: acc, contract_balance: acc, unallocated_balance: 0n, balance_shortfall: 0n, solvent: true }; }
     case 'list_questions': {
       const rows = [...S.qs].reverse(); const off = Number(a0), lim = Math.min(Number(a1), 20); const slice = rows.slice(off, off + lim);

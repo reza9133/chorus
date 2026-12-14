@@ -83,9 +83,9 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Pass or fa
 
 | Field | Value |
 | --- | --- |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Address | [`0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f`](https://explorer-studio.genlayer.com/address/0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f) |
-| Source SHA-256 | `4e6834e18018465cde539765878d6c825e09b99e816a4d966083561d59543330` |
+| Source SHA-256 | `ac6f41e446514ab97e6cb2e156ceaec41a1cefbae8f2fc6c0aa7f08cd1166f68` |
 | Live report | [`reports/live-e2e-20261214T082854Z.md`](../reports/live-e2e-20261214T082854Z.md) (140/140 checks passed) |
 
 ## Frontend

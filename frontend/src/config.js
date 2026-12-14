@@ -23,7 +23,7 @@ export const LINKS = {
 export const explorerTx = (h) => `${CHAIN.explorer}/tx/${h}`;
 export const explorerAddress = (a) => `${CHAIN.explorer}/address/${a}`;
 
-// Mirrors the contract constants (contracts/chorus.py v1.0.0)
+// Mirrors the contract constants (contracts/chorus.py v1.1.0)
 export const LIMITS = {
   minRewardWei: 10n ** 14n, minStakeWei: 10n ** 14n,
   maxId: 64, minQuestion: 10, maxQuestion: 400, maxAnswer: 240,
