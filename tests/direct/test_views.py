@@ -64,7 +64,7 @@ def test_get_ruling_for_each_lifecycle_state(direct_vm, direct_deploy, actors, m
     ruling = contract.get_ruling(addr(asker), QUESTION_ID)
     assert ruling == {
         "status": "resolved", "settlement": "majority_ruling", "resolved": True,
-        "ruling": "The capital of Australia is Canberra.", "support": 3, "revealed": 4,
+        "ruling": "Canberra", "support": 3, "revealed": 4,
         "question": QUESTION,
     }
 
@@ -131,10 +131,12 @@ def test_unknown_lookups_revert(direct_vm, direct_deploy, actors):
 
 def test_info_describes_the_ai_roles_and_the_rules(direct_vm, direct_deploy):
     info = deploy(direct_vm, direct_deploy).get_info()
-    assert info["name"] == "Chorus" and info["version"] == "1.0.0"
+    assert info["name"] == "Chorus" and info["version"] == "1.1.0"
     assert len(info["ai_roles"]) == 4
-    assert {"semantic_gate", "semantic_clustering", "injection_screen", "ruling_oracle"} <= set(
-        info["features"])
+    assert {"semantic_gate", "semantic_clustering", "injection_screen", "ruling_oracle",
+            "deterministic_ruling"} <= set(info["features"])
+    assert "deterministic" in info["ai_roles"][3] and "no model-written claim" in info[
+        "equivalence_rule"]
     assert info["min_reporters_floor"] == 3 and info["max_reporters_limit"] == 12
     assert "strictly more than half" in info["majority_rule"]
     assert info["minimum_confidence"] == 80 and info["minimum_gate_confidence"] == 70

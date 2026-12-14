@@ -6,7 +6,7 @@ It talks directly to the deployed contract on **GenLayer Studionet**; there is n
 | | |
 | --- | --- |
 | Live app | <https://chorus-b3m.pages.dev/> |
-| Contract | `0x4478280Eb1f9477c714d17C380b79511D10Ca88b` ([explorer](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b)) |
+| Contract | `0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f` ([explorer](https://explorer-studio.genlayer.com/address/0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f)) |
 | Network | GenLayer Studionet, chain ID `61999` (`0xf22f`), RPC `https://studio.genlayer.com/api` |
 | Stack | Vite (multi-page) · vanilla ES modules · `genlayer-js` ^2.2 · self-hosted fonts |
 | Wallets | **EIP-6963** discovery, EIP-1193 session, working connect / disconnect / switch-network |
@@ -134,4 +134,4 @@ Re-record it against the live network by running the same steps by hand and repl
 
 ## Links
 
-[GitHub](https://github.com/reza9133/chorus) · [X @amirhp771](https://x.com/amirhp771) · [Explorer](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b)
+[GitHub](https://github.com/reza9133/chorus) · [X @amirhp771](https://x.com/amirhp771) · [Explorer](https://explorer-studio.genlayer.com/address/0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f)

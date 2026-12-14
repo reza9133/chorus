@@ -81,6 +81,21 @@ MUTATIONS = [
     ("flagged answers shrink the majority denominator",
      'if groups and len(groups[0]["members"]) * 2 > count:',
      'if groups and len(groups[0]["members"]) * 2 > count - len(analysis["flagged"]):'),
+    # The ruling must follow the validated winners (steward finding: a ruling that contradicts
+    # the winners must never be published or approved).
+    ("the ruling is taken from a losing group",
+     'question.ruling = claims[0]', 'question.ruling = claims[-1]'),
+    ("the representative ignores how often a phrasing is repeated",
+     'best = min(range(len(texts)), key=lambda position: (-counts[keys[position]], position))',
+     'best = 0'),
+    ("equally common phrasings go to the latest commit",
+     'key=lambda position: (-counts[keys[position]], position))',
+     'key=lambda position: (-counts[keys[position]], -position))'),
+    ("the published ruling keeps hidden and bidirectional characters",
+     'return (_clean(_sanitize(answer)) or _clean(answer))[:MAX_ANSWER]',
+     'return _clean(answer)[:MAX_ANSWER]'),
+    ("a result may carry fields beside its analysis",
+     'if set(value) != {"kind", "outcome", "analysis"}:', 'if False:'),
 ]
 
 

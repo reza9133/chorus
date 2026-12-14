@@ -8,7 +8,7 @@
 <article class="prose">
 
 <h2>Introduction</h2>
-<p><b>Chorus</b> is an Intelligent Contract on GenLayer that turns open-ended questions into on-chain rulings. An <i>asker</i> poses a question and escrows a reward. <i>Reporters</i> stake a bond and answer in their own words — in any language. The contract pays the people whose answers <i>mean the same thing</i>, as long as they are a strict majority, and publishes the shared claim as a ruling.</p>
+<p><b>Chorus</b> is an Intelligent Contract on GenLayer that turns open-ended questions into on-chain rulings. An <i>asker</i> poses a question and escrows a reward. <i>Reporters</i> stake a bond and answer in their own words — in any language. The contract pays the people whose answers <i>mean the same thing</i>, as long as they are a strict majority, and publishes the winners’ answer as the ruling.</p>
 <p>The idea comes from <i>Schelling points</i>: when people cannot coordinate, they still converge on the answer that stands out as obvious. Chorus pays for that convergence and reads it semantically, which plain deterministic code cannot do.</p>
 <blockquote>Chorus reports <b>agreement</b>, not truth. A ruling is “what a strict majority of staked reporters independently said”. Pick questions whose obvious answer is also the correct one.</blockquote>
 
@@ -31,7 +31,7 @@
 <h3>Commit → reveal</h3>
 <p>A reporter publishes a SHA-256 <b>commitment</b> of their answer and a secret <b>salt</b>. Nobody, including validators, can read or copy it. After the commit window the reporter reveals the answer and salt; the contract recomputes the hash and rejects mismatches.</p>
 <h3>Ruling</h3>
-<p>Validators partition revealed answers into groups that assert the same claim. A group wins only with <b>strictly more than half of all revealed answers</b>. With a winner the contract stores a one-sentence claim, the support count and a rationale.</p>
+<p>Validators partition revealed answers into groups that assert the same claim. A group wins only with <b>strictly more than half of all revealed answers</b>. With a winner the contract publishes the <b>ruling</b>: the winning group’s representative answer, a verbatim answer of the group chosen by contract code (the most repeated phrasing, ties to the earliest commit). It also stores the support count and the referee’s rationale. No model-written sentence is ever published as a ruling or a claim, so the ruling cannot contradict the winners that the validators approved.</p>
 
 <h2>Life of a question</h2>
 <div class="diagram"><svg viewBox="0 0 860 150" width="860" role="img" aria-label="Question lifecycle"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9A9DAE"/></marker></defs>
@@ -96,7 +96,7 @@ async function commitment(asker, id, reporter, answer, salt) {
 <p>Reward 0.002 GEN, stake 0.0003 GEN, six reporters. Four reveal the same claim, one reveals a different city, one never reveals. Forfeited stakes: 2 × 0.0003 = 0.0006 GEN; pool = 0.002 + 0.0006 = 0.0026 GEN; each of the four winners receives 0.0003 + 0.00065 = <b>0.00095 GEN</b>. Every figure is on the ledger and auditable on the <a href="account.html">Account</a> page. A real finished example from the project’s live Studionet run — four answers in English, Persian and a longer phrase grouped as Canberra, one outvoted, one instruction attempt excluded — is <a href="question.html?asker=0xcc0152365B7CFcE571310e726B982b69CF03A1ef&amp;id=LIVE-20261202105009-AU">question LIVE-20261202105009-AU</a>.</p>
 
 <h2>Using Chorus as an oracle</h2>
-<p>Call <code>get_ruling(asker, question_id)</code>. Treat <code>resolved</code> as the only signal that a ruling exists; <code>status</code> and <code>settlement</code> explain the other cases. Use <code>support / revealed</code> as the strength of agreement. Try it in the <a href="oracle.html">Oracle lookup</a>.</p>
+<p>Call <code>get_ruling(asker, question_id)</code>. Treat <code>resolved</code> as the only signal that a ruling exists; <code>status</code> and <code>settlement</code> explain the other cases. Use <code>support / revealed</code> as the strength of agreement. The ruling is a winning answer as written, not a normalized sentence, so compare it using the question’s answer <code>shape</code>. Try it in the <a href="oracle.html">Oracle lookup</a>.</p>
 
 <h2>Troubleshooting</h2>
 <details><summary>The wallet says “wrong network”</summary><p>Click <b>Switch to Studionet</b> in the banner. If the wallet does not know the network, Chorus adds it: chain ID 61999, RPC <code>https://studio.genlayer.com/api</code>, symbol GEN. Approve the request in the wallet.</p></details>

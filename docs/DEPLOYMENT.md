@@ -67,6 +67,7 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Pass or fa
 
 - **UNDETERMINED / disagreement.** If validators do not reproduce the leader's findings, the transaction settles nothing and can be retried at once; the runner retries up to six times per question and respects the contract's cooldown after recorded failures.
 - **Pacing.** Studionet allows about 60 requests per minute per IP; the runner keeps at least 1.5 s between RPC calls and retries 429/502/503/504 and timeouts with backoff. It waits for each transaction before sending the next from the same account (strict nonces).
+- **A 502 while waiting for a receipt.** The gateway sometimes answers one receipt poll with an HTML "502 Bad gateway" page although the transaction itself is fine. The runner then keeps polling the *same* transaction hash (it never sends it again) until `--wait-seconds` are over. If a receipt still cannot be read, the report marks that transaction `RECEIPT_ERROR` (sent, outcome unknown: open its explorer link to see what it did) and never `SUBMISSION_ERROR`, which is reserved for a call that did not reach the chain. A run that ends with only such failures is a network problem, not a contract problem: compare each failed transaction in the explorer, then run again.
 - **Reverted payable calls.** A reverted payable call can leave attached GEN outside the books. Chorus has exactly one payable method, `deposit_credit`, which reverts only for a zero amount.
 - **v0.2 removal.** GenVM v0.2 contracts stop working about two weeks after the Studio v0.123 upgrade; Chorus is v0.4 only.
 
@@ -83,9 +84,9 @@ Reports are written to `reports/live-e2e-<timestamp>.md` and `.json`. Pass or fa
 | Field | Value |
 | --- | --- |
 | Version | 1.0.0 |
-| Address | [`0x4478280Eb1f9477c714d17C380b79511D10Ca88b`](https://explorer-studio.genlayer.com/address/0x4478280Eb1f9477c714d17C380b79511D10Ca88b) |
+| Address | [`0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f`](https://explorer-studio.genlayer.com/address/0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f) |
 | Source SHA-256 | `4e6834e18018465cde539765878d6c825e09b99e816a4d966083561d59543330` |
-| Live report | [`reports/live-e2e-20261202T122706Z.md`](../reports/live-e2e-20261202T122706Z.md) (140/140 checks passed) |
+| Live report | [`reports/live-e2e-20261214T082854Z.md`](../reports/live-e2e-20261214T082854Z.md) (140/140 checks passed) |
 
 ## Frontend
 

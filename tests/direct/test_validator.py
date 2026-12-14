@@ -174,7 +174,7 @@ def test_equivalence_is_reflexive_and_symmetric_over_random_analyses(
             flagged = numbers[:1]
         raw = {"groups": groups, "flagged": flagged, "confidence": rng.choice([10, 79, 80, 95]),
                "rationale": "r"}
-        analysis = chorus._normalize_analysis(raw, count)
+        analysis = chorus._parse_referee_output(raw, count)
         assert chorus._normalize_analysis(analysis, count) == analysis  # idempotent
         outcome = chorus._decision(analysis, count)
         results.append((count, {"kind": "analysis", "outcome": outcome, "analysis": analysis}))
@@ -188,7 +188,7 @@ def test_equivalence_is_reflexive_and_symmetric_over_random_analyses(
 
 def test_results_with_smuggled_fields_or_wrong_outcomes_are_invalid(direct_vm, direct_deploy):
     chorus = _module(deploy(direct_vm, direct_deploy))
-    analysis = chorus._normalize_analysis(
+    analysis = chorus._parse_referee_output(
         {"groups": [{"members": [1, 2, 3], "claim": "x"}], "flagged": [], "confidence": 90,
          "rationale": "r"}, 4)
     good = {"kind": "analysis", "outcome": "majority", "analysis": analysis}
@@ -196,8 +196,11 @@ def test_results_with_smuggled_fields_or_wrong_outcomes_are_invalid(direct_vm, d
     assert not chorus._valid_result({**good, "outcome": "no_majority"}, 4)
     assert not chorus._valid_result({**good, "outcome": "majority", "extra": 1} | {"kind": "x"}, 4)
     assert not chorus._valid_result({**good, "analysis": {**analysis, "extra": 1}}, 4)
+    assert not chorus._valid_result({**good, "extra": 1}, 4)            # a side channel
+    assert not chorus._valid_result({**good, "ruling": "The capital is Sydney."}, 4)
+    assert not chorus._valid_result({"kind": "failure", "reason": "x", "ruling": "y"}, 4)
     assert not chorus._valid_result({**good, "analysis": {
-        **analysis, "groups": [{"members": [3, 1, 2], "claim": "x"}]}}, 4)   # not canonical
+        **analysis, "groups": [{"members": [3, 1, 2]}]}}, 4)   # not canonical
     assert not chorus._valid_result({**good, "analysis": {**analysis, "flagged": [1]}}, 4)
     assert chorus._valid_result(good, 3)         # still well formed for three answers...
     assert not chorus._valid_result(good, 2)     # ...but answer 3 does not exist among two

@@ -12,15 +12,22 @@ the same sentence in Persian) is the one step no deterministic code can do, so v
 it: each independently partitions the revealed answers into groups that assert the same claim
 and flags answers that try to instruct the referee. The Equivalence Principle accepts a result
 only when validators reproduce the decisive findings, the exact winning group and the exact
-flagged set. Prose, claims and confidence are stored but never compared and never authorize
+flagged set. Confidence and the rationale are stored but never compared and never authorize
 anything.
+
+No model-written text is ever published as a claim or a ruling. The referee's one-sentence
+claims are a working note that is dropped while the result is read; a result that still carries
+one is not canonical and is rejected. The published ruling is derived by deterministic code from
+the validated winners: it is the representative winning answer, a verbatim answer of the
+winning group. So it can never contradict the winners that the validators agreed on.
 
 Deterministic code decides the money: a group wins only with a strict majority of ALL revealed
 answers; its members split the reward and every forfeited stake. With no majority nobody is
 punished for dissent. Settlement is internal pull-payment bookkeeping and emits no transfers.
 
 Chorus reports what a strict majority of staked reporters independently said; it does not
-establish truth. The winning claim is published as a ruling readable through ``get_ruling``.
+establish truth. The representative winning answer is published as the ruling readable through
+``get_ruling``.
 """
 
 import hashlib
@@ -32,7 +39,7 @@ import genlayer as gl
 from genlayer import Address, u16, u32, u256
 
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # Question states
 OPEN = "open"
@@ -95,7 +102,10 @@ SHAPE_PHRASES = {
     "phrase": "short phrase or sentence",
 }
 ANALYSIS_FIELDS = {"groups", "flagged", "confidence", "rationale"}
-GROUP_FIELDS = {"members", "claim"}
+# What the referee is asked to write for each group (``claim`` is only a working note).
+MODEL_GROUP_FIELDS = {"members", "claim"}
+# What a result may carry once it is read: no model-written claim text survives into it.
+GROUP_FIELDS = {"members"}
 GATE_FIELDS = {"verdict", "shape", "confidence", "note"}
 
 
@@ -283,6 +293,40 @@ def _retry_delay(calls: int) -> int:
     return min(RETRY_COOLDOWN * (2 ** exponent), MAX_RETRY_COOLDOWN)
 
 
+def _published(answer: str) -> str:
+    """A winning answer as it is published: invisible and bidirectional control characters
+    removed and whitespace collapsed, so an answer cannot hide or reorder the text a reader of
+    the ruling sees. Nothing else is changed. ``reveal_answer`` guarantees that something
+    visible is left, and the fallback only matters to callers that bypass it."""
+    return (_clean(_sanitize(answer)) or _clean(answer))[:MAX_ANSWER]
+
+
+def _phrasing(text: str) -> str:
+    """Case, punctuation and spacing do not make a different phrasing."""
+    key = " ".join(re.sub(r"[\W_]+", " ", text.lower()).split())
+    return key or text.lower()
+
+
+def _representative(answers: list) -> str:
+    """The deterministic representative of answers that assert the same claim.
+
+    ``answers`` are the group's answers in commit order. The representative is the most
+    repeated phrasing; ties go to the earliest committed answer. It is always one of the given
+    answers (published through ``_published``), chosen by this code alone: no model output, no
+    validator opinion and no wording can change which one it is. The ruling is this value for
+    the winning group, so it says what the winners said, whatever any model wrote.
+    """
+    texts = [_published(answer) for answer in answers]
+    if not texts:
+        raise ValueError("no_answers")
+    keys = [_phrasing(text) for text in texts]
+    counts = {}
+    for key in keys:
+        counts[key] = counts.get(key, 0) + 1
+    best = min(range(len(texts)), key=lambda position: (-counts[keys[position]], position))
+    return texts[best]
+
+
 # ----------------------------------------------------------------------------- prompts
 
 
@@ -416,21 +460,30 @@ def _gate_outcome(gate: dict) -> str:
     return gate["verdict"]
 
 
-def _normalize_analysis(raw, count: int) -> dict:
-    """Canonical form of the referee's answer; idempotent, so it can also re-validate itself."""
+def _read_analysis(raw, count: int, from_model: bool) -> dict:
+    """Read a referee analysis into its canonical form.
+
+    ``from_model`` selects the shape of what the referee writes, whose groups also carry a
+    ``claim``. The claim must be a string, but it is a working note and is dropped here: the
+    canonical form has no model-written claim text, so there is none for a leader to use to
+    propose a ruling and none that validators would have to approve unseen. The ruling is
+    derived later from the winners (``_representative``).
+    """
     if not isinstance(raw, dict) or set(raw) != ANALYSIS_FIELDS:
         raise ValueError("malformed_model_output")
     raw_groups = raw["groups"]
     if not isinstance(raw_groups, list) or len(raw_groups) > count:
         raise ValueError("malformed_model_output")
+    group_fields = MODEL_GROUP_FIELDS if from_model else GROUP_FIELDS
     seen = set()
     groups = []
     for item in raw_groups:
-        if not isinstance(item, dict) or set(item) != GROUP_FIELDS:
+        if not isinstance(item, dict) or set(item) != group_fields:
             raise ValueError("malformed_model_output")
         members = item["members"]
-        claim = item["claim"]
-        if not isinstance(members, list) or not members or not isinstance(claim, str):
+        if not isinstance(members, list) or not members:
+            raise ValueError("malformed_model_output")
+        if from_model and not isinstance(item["claim"], str):
             raise ValueError("malformed_model_output")
         ids = []
         for member in members:
@@ -439,7 +492,7 @@ def _normalize_analysis(raw, count: int) -> dict:
                 raise ValueError("malformed_model_output")
             seen.add(member)
             ids.append(member)
-        groups.append({"members": sorted(ids), "claim": _clean(claim)[:MAX_CLAIM]})
+        groups.append({"members": sorted(ids)})
     raw_flagged = raw["flagged"]
     if not isinstance(raw_flagged, list) or len(raw_flagged) > count:
         raise ValueError("malformed_model_output")
@@ -459,7 +512,7 @@ def _normalize_analysis(raw, count: int) -> dict:
     for group in groups:
         members = [member for member in group["members"] if member not in flagged]
         if members:
-            kept.append({"members": members, "claim": group["claim"]})
+            kept.append({"members": members})
     kept.sort(key=lambda group: (-len(group["members"]), group["members"][0]))
     return {
         "groups": kept,
@@ -467,6 +520,20 @@ def _normalize_analysis(raw, count: int) -> dict:
         "confidence": confidence,
         "rationale": _clean(rationale)[:MAX_RATIONALE],
     }
+
+
+def _parse_referee_output(raw, count: int) -> dict:
+    """What the referee model wrote, as a canonical analysis (its claim text is dropped)."""
+    return _read_analysis(raw, count, True)
+
+
+def _normalize_analysis(raw, count: int) -> dict:
+    """Canonical form of an analysis; idempotent, so it can also re-validate itself.
+
+    Strict on purpose: a group that still carries a ``claim`` is not canonical, so a result
+    that smuggles ruling text past the parser is invalid.
+    """
+    return _read_analysis(raw, count, False)
 
 
 def _decision(analysis: dict, count: int) -> str:
@@ -500,7 +567,12 @@ def _valid_result(value, count: int) -> bool:
         return False
     if value["kind"] == "failure":
         reason = value.get("reason")
-        return isinstance(reason, str) and 0 < len(reason) <= MAX_REASON
+        return (set(value) == {"kind", "reason"} and isinstance(reason, str)
+                and 0 < len(reason) <= MAX_REASON)
+    # Exactly these fields: a result has no side channel in which a leader could carry ruling
+    # text that the comparison of winners and flags would never see.
+    if set(value) != {"kind", "outcome", "analysis"}:
+        return False
     try:
         analysis = _normalize_analysis(value.get("analysis"), count)
     except Exception:
@@ -539,8 +611,10 @@ def _equivalent(left, right, count: int) -> bool:
     if left["outcome"] == INCONCLUSIVE:
         return True
     # MAJORITY and NO_MAJORITY both rest on the same decisive findings. How the losing
-    # answers are grouped among themselves, the claim wording and the exact confidence are
-    # metadata: they cannot move any money.
+    # answers are grouped among themselves, the rationale and the exact confidence are
+    # metadata: they cannot move any money. The ruling is not metadata, but it is not free
+    # text either: the contract derives it from the winners compared here, so approving the
+    # winners approves the ruling.
     return _signature(left["analysis"], count) == _signature(right["analysis"], count)
 
 
@@ -558,7 +632,7 @@ def _referee(snapshot: dict) -> dict:
     prompt = _referee_prompt(snapshot["question"], snapshot["shape"], snapshot["answers"])
     try:
         raw = gl.nondet.exec_prompt(prompt, response_format="json")
-        analysis = _normalize_analysis(raw, count)
+        analysis = _parse_referee_output(raw, count)
     except Exception:
         return {"kind": "failure", "reason": "malformed_or_unavailable_model_output"}
     return {"kind": "analysis", "outcome": _decision(analysis, count), "analysis": analysis}
@@ -988,11 +1062,12 @@ class Chorus(gl.contract.Contract):
             question.reason = "inconclusive_assessment"
             return
         question.reason = ""
-        self._apply_partition(revealed, analysis)
+        claims = self._apply_partition(revealed, analysis)
         if result["outcome"] == MAJORITY:
             winners = [revealed[number - 1] for number in analysis["groups"][0]["members"]]
-            claim = analysis["groups"][0]["claim"]
-            question.ruling = claim if claim else str(winners[0].answer)[:MAX_CLAIM]
+            # The ruling is the winning group's representative answer, derived here from the
+            # validated winners. No model-written text reaches it.
+            question.ruling = claims[0]
             question.support = u16(len(winners))
             self._settle(question, reports, winners, self._flagged(revealed, analysis),
                          "majority_ruling")
@@ -1000,13 +1075,24 @@ class Chorus(gl.contract.Contract):
             self._settle(question, reports, [], self._flagged(revealed, analysis),
                          "no_majority")
 
-    def _apply_partition(self, revealed: list, analysis: dict) -> None:
-        """Store each answer's group number and claim so the ruling is auditable on chain."""
+    def _apply_partition(self, revealed: list, analysis: dict) -> list:
+        """Store each answer's group number and its group's claim so the ruling is auditable
+        on chain, and return the claims in group order.
+
+        A group's claim is its representative answer (``_representative``), a verbatim answer
+        of its members, never text written by a model. The first group is the winning one when
+        there is a majority, so its claim is the ruling.
+        """
+        claims = []
         for position, group in enumerate(analysis["groups"], 1):
+            claim = _representative([str(revealed[number - 1].answer)
+                                     for number in group["members"]])
+            claims.append(claim)
             for number in group["members"]:
                 report = revealed[number - 1]
                 report.group = u16(position)
-                report.claim = group["claim"]
+                report.claim = claim
+        return claims
 
     def _flagged(self, revealed: list, analysis: dict) -> set:
         return {int(revealed[number - 1].index) for number in analysis["flagged"]}
@@ -1294,11 +1380,11 @@ class Chorus(gl.contract.Contract):
                 "suitability gate: validators judge whether a question has one objective, knowable answer before value is locked",
                 "semantic referee: validators group free-text answers that assert the same claim, in any language",
                 "injection screen: validators flag answers that instruct the referee; flagged answers never win",
-                "ruling: the winning group's shared claim is published on chain",
+                "ruling: the representative winning answer, chosen by deterministic code from the validated winners, is published on chain",
             ],
-            "equivalence_rule": "validators must reproduce the exact winning group and flagged set; prose, claims and exact confidence are never compared",
+            "equivalence_rule": "validators must reproduce the exact winning group and flagged set; the ruling is derived from those winners by deterministic code and no model-written claim text is accepted; the rationale and exact confidence are never compared",
             "features": [
                 "semantic_gate", "semantic_clustering", "injection_screen", "ruling_oracle",
-                "question_index", "question_bundle", "record",
+                "deterministic_ruling", "question_index", "question_bundle", "record",
             ],
         }

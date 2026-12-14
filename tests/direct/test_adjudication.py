@@ -37,7 +37,9 @@ def test_majority_in_four_languages_of_phrasing_resolves(direct_vm, direct_deplo
     adjudicate(contract, direct_vm, asker)
     question = question_of(contract, asker)
     assert question["status"] == "resolved" and question["settlement"] == "majority_ruling"
-    assert question["support"] == 4 and question["ruling"] == "The capital of Australia is Canberra."
+    # The ruling is a verbatim winning answer (the earliest one among equally common phrasings),
+    # not a sentence written by the model.
+    assert question["support"] == 4 and question["ruling"] == "Canberra"
     assert outcomes(contract, asker, reporters) == ["in_majority"] * 4 + ["outvoted_stake_forfeited"]
     bundle = contract.get_question_bundle(addr(asker), QUESTION_ID)
     assert [t["group"] for t in bundle["tally"]] == [1, 2]
@@ -156,7 +158,7 @@ def test_non_answers_count_as_dissent(direct_vm, direct_deploy, actors, model):
     assert question_of(contract, asker)["settlement"] == "no_majority"  # 2 of 4 is not enough
 
 
-def test_ruling_falls_back_to_the_first_winning_answer_when_the_claim_is_empty(
+def test_ruling_does_not_depend_on_the_claim_the_model_wrote(
         direct_vm, direct_deploy, actors, model):
     contract, asker, reporters = staged(direct_vm, direct_deploy, actors,
                                         ["Canberra", "Canberra", "Canberra"])
@@ -177,7 +179,9 @@ def test_group_numbers_follow_size_then_first_member(direct_vm, direct_deploy, a
     adjudicate(contract, direct_vm, asker)
     groups = [report_of(contract, asker, r)["group"] for r in reporters]
     assert groups == [2, 1, 1, 2, 3, 1, 1]
-    assert question_of(contract, asker)["ruling"] == "B"
+    # The winning group is the one with answers 2, 3, 6 and 7 ("b1", "b2", "b3", "b4"); its claim
+    # letter "B" is the model's working note and is never published, the earliest answer is.
+    assert question_of(contract, asker)["ruling"] == "b1"
 
 
 # --------------------------------------------------------------- malformed model output

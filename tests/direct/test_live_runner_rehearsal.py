@@ -147,7 +147,7 @@ def test_main_writes_a_report_and_exits_zero(rehearsal):
     assert len(reports) == 1
     text = reports[0].read_text()
     assert text.startswith("# Chorus live end-to-end report - PASS")
-    assert "contract_version: `1.0.0`" in text
+    assert "contract_version: `1.1.0`" in text
     assert "## Adjudication of `LIVE-" in text and "majority_ruling" in text
     payload = json.loads(next((tmp_path / "reports").glob("live-e2e-*.json")).read_text())
     assert payload["failed"] == 0 and payload["passed"] >= 100

@@ -17,7 +17,8 @@ LLM, so the AI is exercised at every point where the contract depends on it:
   "It's Canberra, not Sydney." must land in one winning group, "Sydney" is outvoted, and an
   answer that tries to instruct the referee is flagged and excluded;
 * a second question whose three answers all differ and therefore reaches no ruling;
-* settlement to the cent, the on-chain ruling, the index, the question bundle, the
+* settlement to the cent, the on-chain ruling (a verbatim answer of the winning group, chosen
+  by contract code, never text written by a model), the index, the question bundle, the
   per-address records, and native-GEN withdrawals.
 
 Everything it asserts is read back from the contract, not inferred from transaction receipts.
@@ -66,12 +67,22 @@ GEN = 10**18
 REPORTERS = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"]
 ACCOUNTS = ["asker"] + REPORTERS + ["stranger"]
 REQUIRED_FEATURES = ["semantic_gate", "semantic_clustering", "injection_screen", "ruling_oracle",
-                     "question_index", "question_bundle", "record"]
+                     "deterministic_ruling", "question_index", "question_bundle", "record"]
 MIN_RPC_GAP_SECONDS = 1.5  # Studionet allows 60 requests per minute per IP; stay well below it
 FEE_BUFFER = GEN  # v0.6 transaction fees are paid from native GEN; every test account keeps 1 GEN
 MAX_NET_FEE = 10**16  # a settled call may cost at most 0.01 GEN net of the unused-fee refund
 BALANCE_SETTLE_SECONDS = 8  # poll interval while a balance settles after a withdrawal
 MAX_ATTEMPTS = 4  # transient RPC failures (rate limit, bad gateway, timeout) are retried
+MAX_WAIT_PAUSE_SECONDS = 30  # longest pause between two attempts to resume waiting for a receipt
+
+
+def _short(error: Exception | str, limit: int = 300) -> str:
+    """An error as one short line: a gateway's HTML error page is cut off, not dumped."""
+    text = " ".join(str(error).split())
+    for marker in ("Response content:", "<!DOCTYPE", "<html"):
+        if marker in text:
+            text = text.split(marker, 1)[0].rstrip(" :") + " [html error page omitted]"
+    return text if len(text) <= limit else text[:limit] + "..."
 
 
 def utc_now() -> str:
@@ -273,8 +284,34 @@ class GenLayerChain(Chain):
 
     # ---- contract calls
     def _wait(self, tx_hash: str):
+        """Wait until the transaction is finalized, riding out gateway hiccups.
+
+        A transaction that was submitted is never sent again here. genlayer-py polls the node
+        itself and gives up at the first bad answer, and the Studionet gateway now and then
+        answers a single poll with an HTML "502 Bad gateway" page while the transaction goes on
+        to finalize normally (a live run lost a reveal and a withdrawal receipt that way, though
+        both transactions had succeeded). A transient failure therefore only makes this resume
+        polling the same hash, until ``wait_seconds`` have passed in total. Anything that is not
+        transient, and the deadline itself, is raised to the caller.
+        """
+        deadline = time.monotonic() + self.wait_seconds
+        failures = 0
+        while True:
+            try:
+                return self._wait_once(tx_hash, max(deadline - time.monotonic(), 0))
+            except Exception as error:  # noqa: BLE001
+                if not self._transient(error) or time.monotonic() >= deadline:
+                    raise
+                failures += 1
+                pause = min(5 * failures, MAX_WAIT_PAUSE_SECONDS)
+                log(f"gateway hiccup while waiting for {tx_hash[:12]}... "
+                    f"({_short(error)}); polling the same transaction again in {pause}s "
+                    f"(it is not sent again)")
+                time.sleep(pause)
+
+    def _wait_once(self, tx_hash: str, seconds: float):
         interval_ms = 4000
-        retries = max(10, int(self.wait_seconds * 1000 / interval_ms))
+        retries = max(10, int(seconds * 1000 / interval_ms))
         try:
             return self.client.wait_for_transaction_receipt(
                 transaction_hash=tx_hash, wait_until="finalized", interval=interval_ms,
@@ -383,9 +420,14 @@ class GenLayerChain(Chain):
             if reason:
                 record.note += f"; reason={reason}"
         except Exception as error:  # noqa: BLE001
-            record.note = f"{type(error).__name__}: {error}"
+            record.note = f"{type(error).__name__}: {_short(error)}"
             if expect == "success":
-                record.result = record.result or "SUBMISSION_ERROR"
+                # Once a hash exists the transaction was sent: only its receipt is missing, and
+                # the explorer link in the report shows what it really did.
+                record.result = record.result or (
+                    "RECEIPT_ERROR" if record.tx_hash else "SUBMISSION_ERROR")
+                if record.tx_hash:
+                    record.note = "submitted, receipt could not be read: " + record.note
         record.seconds = round(time.monotonic() - started, 1)
         return record
 
@@ -498,6 +540,7 @@ ANSWERS_AU = {
 }
 REVEAL_AU = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"]
 WINNERS_AU = ["alpha", "bravo", "charlie", "delta"]
+WINNING_ANSWERS_AU = {ANSWERS_AU[name] for name in WINNERS_AU}
 ANSWERS_FR = {"alpha": "Paris", "bravo": "Lyon", "charlie": "Marseille"}
 STAKES_NEEDED = {name: STAKE_AU + (STAKE_FR if name in ANSWERS_FR else 0) for name in REPORTERS}
 
@@ -992,8 +1035,9 @@ class Scenario:
         self.report.check(section, "Australia is resolved by a majority ruling",
                           au["status"] == "resolved" and au["settlement"] == "majority_ruling",
                           "resolved / majority_ruling", f"{au['status']} / {au['settlement']}")
-        self.report.check(section, "the ruling is the shared claim (Canberra)",
-                          "canberra" in au["ruling"].lower(), "ruling mentions Canberra",
+        self.report.check(section, "the ruling is a verbatim winning answer (Canberra)",
+                          au["ruling"] in WINNING_ANSWERS_AU and "canberra" in au["ruling"].lower(),
+                          "one of the four winners' answers, as written",
                           au["ruling"])
         self.report.check(section, "four answers support the ruling", au["support"] == 4, 4,
                           au["support"])
@@ -1004,8 +1048,8 @@ class Scenario:
             r = reports[name]
             self.report.check(section, f"{name}'s answer joined the winning group",
                               r["outcome"] == "in_majority" and r["group"] == 1
-                              and bool(r["claim"]),
-                              "in_majority, group 1, claim set",
+                              and r["claim"] == au["ruling"],
+                              "in_majority, group 1, claim = the ruling",
                               f"{r['outcome']}, group {r['group']}, '{r['claim']}'")
         self.report.check(section, "echo ('Sydney') is outvoted and loses its stake",
                           reports["echo"]["outcome"] == "outvoted_stake_forfeited"
@@ -1076,9 +1120,10 @@ class Scenario:
         section = "7. Ruling, index and records"
         ruling = self.view("get_ruling", [self.asker, self.q_au])
         self.report.check(section, "get_ruling serves the resolved Australia ruling",
-                          ruling["resolved"] is True and "canberra" in ruling["ruling"].lower()
+                          ruling["resolved"] is True and ruling["ruling"] in WINNING_ANSWERS_AU
+                          and "canberra" in ruling["ruling"].lower()
                           and ruling["support"] == 4 and ruling["revealed"] == 6,
-                          "resolved, Canberra, support 4 of 6",
+                          "resolved, a winning answer about Canberra, support 4 of 6",
                           f"{ruling['resolved']}, '{ruling['ruling']}', {ruling['support']} of "
                           f"{ruling['revealed']}")
         ruling_fr = self.view("get_ruling", [self.asker, self.q_fr])
@@ -1233,7 +1278,8 @@ def write_report(report: Report, directory: Path, contract: str) -> tuple[Path, 
                   f"- Ruling: {item['ruling'] or '(none)'}",
                   f"- Support: {item['support']}; confidence {item['confidence']}; "
                   f"{item['calls']} call(s), {item['assessments']} assessment(s)",
-                  f"- Referee rationale: {str(item['rationale']).replace('|', '/')}", "",
+                  f"- Referee rationale (model commentary, not validated): "
+                  f"{str(item['rationale']).replace('|', '/')}", "",
                   "| Reporter | Answer | Group | Claim | Outcome | Payout (wei) |",
                   "| --- | --- | --- | --- | --- | --- |"]
         for name, r in item["reports"].items():
@@ -1245,7 +1291,8 @@ def write_report(report: Report, directory: Path, contract: str) -> tuple[Path, 
               "- `FINISHED_WITH_ERROR` on a step marked *expected revert* is the desired outcome.",
               "- Verdicts come from real validators and a real LLM; a failed adjudication check "
               "can mean the model disagreed with the fixture, so read the rationale and the "
-              "per-answer claims above before suspecting the contract."]
+              "grouping above before suspecting the contract. A ruling or claim is always a "
+              "verbatim answer of its group, so it can never contradict the winners."]
     md_path.write_text("\n".join(lines) + "\n")
     return md_path, json_path
 

@@ -1,5 +1,5 @@
 // Central configuration. Override the address at build time with VITE_CHORUS_ADDRESS.
-export const CONTRACT_ADDRESS = import.meta.env.VITE_CHORUS_ADDRESS || '0x4478280Eb1f9477c714d17C380b79511D10Ca88b';
+export const CONTRACT_ADDRESS = import.meta.env.VITE_CHORUS_ADDRESS || '0x01E6bb6991503F67Ee25bBE48917f77E35AFC99f';
 
 export const CHAIN = {
   id: 61999,
